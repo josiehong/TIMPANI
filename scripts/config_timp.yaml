@@ -1,0 +1,70 @@
+# Stienstra 2025 — Graphormer-RT configuration
+# Architecture from HopkinsLaboratory/Graphormer-RT (Stienstra et al. Anal. Chem. 2025)
+
+# Graphormer architecture
+n_encoder_layers: 8
+emb_dim: 512
+n_heads: 64
+attention_dropout: 0.15
+dropout: 0.05
+n_mlp_layers: 4          # final MLP layers after mCLS token
+
+# Chromatography encoders
+chrom_int_hidden: 256     # int/one-hot feature encoder hidden size
+chrom_float_hidden: 256   # float feature encoder hidden size
+chrom_out_dim: 512        # final chrom node embedding dim (sum of two encoders)
+
+# Training
+pretrain_lr_rp: 1.0e-4
+pretrain_lr_hilic: 1.5e-4
+finetune_lr: 5.0e-5
+batch_size: 128
+pretrain_epochs: 250
+finetune_epochs: 150
+early_stopping_patience: 20
+val_ratio: 0.1
+max_compounds_per_dataset: 100   # cap per-dataset contribution to pretrain pool (0 = no cap)
+
+# Splits
+n_folds: 5
+kfold_seed: 134
+train_seed: 42
+
+# Paths
+repo_rt_root: "data/RepoRT/processed_data"
+pretrain_checkpoint_rp: "baselines/stienstra2025/checkpoints/graphormer_pretrain_rp.pt"
+pretrain_checkpoint_hilic: "baselines/stienstra2025/checkpoints/graphormer_pretrain_hilic.pt"
+results_dir: "baselines/results"
+
+# Benchmark target datasets (16 = 12 TL-difficult + 4 TL-easy). ALL are held out of every
+# pretrain pool. The matched per-mode pool (shared by GIN and GRT) additionally excludes only each
+# target's SAME-CONDITION replicates (RepoRT metadata: same column/gradient/eluent), via
+# --pool_exclusion results_screen/pool_exclusion_mode.json. Different-condition datasets with
+# correlated RT are legitimate transfer and stay in. See
+# scripts/compare_condition_metadata.py.
+# TL-difficult (12): 0027 0183 0185 | 0262 0263 0264 0382 0401 0402 0420 0432 0435
+# TL-easy (4): 0327 0390 0391 0397 (all RP) — the only easy datasets mutually distinct AND distinct
+#   from the difficult set (overlap<0.5 or |RT corr|<0.7); the rest of RepoRT's easy RP datasets
+#   collapse into one near-duplicate cluster that is itself a near-dup of difficult 0401/0402.
+hilic_targets:
+  - report0027    # difficult
+  - report0183    # difficult
+  - report0185    # difficult
+
+rp_targets:
+  # --- TL-difficult ---
+  - report0262
+  - report0263
+  - report0264
+  - report0382
+  - report0401
+  - report0402
+  - report0420
+  - report0180    # added: void filter (thr=1.13) makes it TL-difficult on the rerun screen (TL R2 0.72)
+  - report0432
+  - report0435
+  # --- TL-easy (independent set) ---
+  - report0327
+  - report0390
+  - report0391
+  - report0397

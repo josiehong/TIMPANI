@@ -1,0 +1,17 @@
+# Core runtime dependencies for TIMPANI
+# Note: some packages (RDKit, DGL) have special installation instructions (conda or GPU/CPU-specific wheels).
+
+numpy
+pandas
+scikit-learn
+networkx
+matplotlib
+seaborn
+PyYAML
+
+# Optional / heavy dependencies (install separately as needed):
+# RDKit: prefer conda install -c conda-forge rdkit
+# or pip: rdkit-pypi (may be less reliable)
+# rdkit-pypi
+# DGL: install the appropriate package for your CUDA/PyTorch version, see https://www.dgl.ai/
+# dgl

@@ -1,0 +1,31 @@
+# Li 2025 MDL-TL configuration
+# Reference: Li Y et al., Anal. Chem. 2025, 97(31), 16788-16795.
+#            https://github.com/DLUT-datas/MDL-TL
+
+molecular_features:
+  MACCS: 166                  # MACCS fingerprints (RDKit)
+  Mordred: ~1156              # Mordred descriptors (cleaned, same as Wang 2023 settings)
+
+cpv_encoder:
+  ae1_hidden: 16              # AE-1 (gradient) hidden dim
+  ae2_hidden: 16              # AE-2 (eluent) hidden dim
+  word2vec_dim: 10            # Column type embedding dim (per paper)
+  numerical_dim: 6            # [length, ID, particle_size, temp, flow_rate, t0]
+  total_cpv_dim: 48           # 16 + 16 + 10 + 6
+
+pretraining:
+  # Two separate pretrained models (one per LC mode)
+  rp_source: RepoRT RP datasets excluding {0263,0264,0382,0383,0401,0420,0432,0435}
+  hilic_source: RepoRT HILIC datasets excluding {0027,0183,0184}
+  lr: 1.0e-3
+  epochs: 200
+  batch_size: 256
+  patience: 20
+  loss: MAE
+
+target_finetuning:
+  lr: 1.0e-3
+  epochs: 500
+  batch_size: 64
+  patience: 30
+  val_ratio: 0.1

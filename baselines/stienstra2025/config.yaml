@@ -1,0 +1,59 @@
+# Stienstra 2025 — Graphormer-RT configuration
+# Architecture from HopkinsLaboratory/Graphormer-RT (Stienstra et al. Anal. Chem. 2025)
+
+# Graphormer architecture
+n_encoder_layers: 8
+emb_dim: 512
+n_heads: 64
+attention_dropout: 0.15
+dropout: 0.05
+n_mlp_layers: 4          # final MLP layers after mCLS token
+
+# Chromatography encoders
+chrom_int_hidden: 256     # int/one-hot feature encoder hidden size
+chrom_float_hidden: 256   # float feature encoder hidden size
+chrom_out_dim: 512        # final chrom node embedding dim (sum of two encoders)
+
+# Training
+pretrain_lr_rp: 1.0e-4
+pretrain_lr_hilic: 1.5e-4
+finetune_lr: 5.0e-5
+batch_size: 128
+pretrain_epochs: 250
+finetune_epochs: 150
+early_stopping_patience: 20
+val_ratio: 0.1
+max_compounds_per_dataset: 100   # cap per-dataset contribution to pretrain pool (0 = no cap)
+
+# Splits
+n_folds: 5
+kfold_seed: 134
+train_seed: 42
+
+# Paths
+repo_rt_root: "data/RepoRT/processed_data"
+pretrain_checkpoint_rp: "baselines/stienstra2025/checkpoints/graphormer_pretrain_rp.pt"
+pretrain_checkpoint_hilic: "baselines/stienstra2025/checkpoints/graphormer_pretrain_hilic.pt"
+results_dir: "baselines/results"
+
+# Target datasets — NOTE: run.py uses the hardcoded ALL_TARGETS constants + pool_exclusion_mode.json,
+# NOT these lists (kept here only for reference; 16-target benchmark = 12 difficult + 4 easy).
+hilic_targets:
+  - report0027
+  - report0183
+  - report0185
+
+rp_targets:
+  - report0262
+  - report0263
+  - report0264
+  - report0382
+  - report0401
+  - report0402
+  - report0420
+  - report0432
+  - report0435
+  - report0327
+  - report0390
+  - report0391
+  - report0397

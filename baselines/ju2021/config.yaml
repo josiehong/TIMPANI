@@ -1,0 +1,34 @@
+# Ju 2021 DNNpwa-TL configuration
+# Reference: Ju R et al., Anal. Chem. 2021, 93(47), 15651-15658.
+
+model:
+  hidden_dims: [512, 256, 128]    # DNN hidden layer sizes (from paper Fig S18-S19)
+  input_features: mordred          # Mordred 2D descriptors (1,470 raw features)
+
+preprocessing:
+  missing_thresh: 0.4              # drop columns with ≥ 40% missing
+  zero_thresh: 0.6                 # drop columns with > 60% zeros
+  imputation: column_median        # fill remaining NaN with column median
+
+ae_pretraining:
+  lr: 1.0e-3                       # Adam lr for each AE layer
+  epochs: 50                       # epochs per AE layer
+  batch_size: 256
+  weighting: mutual_information    # MI-based feature weights (not Pearson)
+  n_neighbors: 3                   # for sklearn mutual_info_regression
+
+smrt_finetuning:
+  lr: 1.0e-3
+  epochs: 100
+  batch_size: 256
+  patience: 20
+
+target_finetuning:
+  lr: 1.0e-3
+  epochs: 500
+  batch_size: 64
+  patience: 30
+  val_ratio: 0.1
+  retrain_output: true             # reset output layer before fine-tuning
+
+source_dataset: SMRT               # pretrain on METLIN SMRT
