@@ -2,18 +2,18 @@
 
 **Target-Informed Pretraining for Retention-Time Prediction across Chromatographic Conditions**
 
-TIMPANI is a target-informed pre-training method for liquid-chromatography (LC) retention-time (RT)
-prediction in the common low-data regime, where each chromatographic condition provides only
-~100–300 labeled compounds. It meta-learns a target-specific initialization over a pool of upstream
-conditions, using the target's own limited training data to **anchor** pre-training and **re-weight**
-source tasks by gradient alignment, then fine-tunes the prediction head with the encoder frozen.
-The method is backbone-agnostic and requires no chromatographic metadata.
+TIMPANI predicts liquid-chromatography (LC) retention times (RT) for a chromatographic condition
+that has only ~100–300 labeled compounds, which is the usual case. It meta-learns an initialization
+over a pool of upstream conditions. The target's own training data anchors this pre-training and
+re-weights the source tasks by gradient alignment, so the pool leans toward the conditions most
+relevant to the target. The prediction head is then fine-tuned with the encoder frozen. TIMPANI
+works with any backbone and needs no per-dataset chromatographic metadata: the RP/HILIC mode label
+only selects the source pool.
 
-On ten *TL-difficult* RepoRT datasets, TIMPANI raises mean R² from **0.60 to 0.68** over conventional
-transfer learning (paired Wilcoxon *p* = 0.02) and, using no chromatographic metadata, **matches** the
-metadata-aware Graphormer-RT (0.68 vs. 0.70, *p* = 0.77) while fine-tuning ~34× faster (4 vs. 138 s per
-fold).
-
+On ten RepoRT datasets where conventional transfer learning does poorly (TL R² below 0.8), TIMPANI
+raises mean R² from 0.60 to 0.68 (paired Wilcoxon *p* = 0.02). It performs comparably to
+Graphormer-RT, which uses chromatographic metadata (0.68 vs. 0.70, *p* = 0.77), and fine-tunes about
+34× faster (4 s vs. 138 s per fold).
 
 ## Repository structure
 
@@ -26,7 +26,7 @@ baselines/            Four external RT baselines (ju2021, wang2023, li2025, stie
 data/                 RepoRT + METLIN-SMRT (populated by scripts/get_data.sh).
 results_*/            Experiment outputs; see doc/RESULTS.md for what each directory produces.
 tests/                Unit tests.
-doc/                  RUNBOOK.md (reproducible commands).
+doc/                  RUNBOOK.md (experiment commands) and RESULTS.md (outputs per directory).
 ```
 
 ## Installation
@@ -61,10 +61,14 @@ bash scripts/get_data.sh            # download RepoRT + METLIN-SMRT into data/
 python scripts/preprocess_graph.py  # build molecular graphs
 ```
 
-All experiment commands — screening, the TIMPANI benchmark, ablations, and the external
-baselines — are documented step by step in **[`doc/RUNBOOK.md`](doc/RUNBOOK.md)**. The mapping from
-each `results_*/` directory to the figure or table it produces is in **[`doc/RESULTS.md`](doc/RESULTS.md)**,
-and the plotting and analysis scripts live in `notebook/`.
+[`doc/RUNBOOK.md`](doc/RUNBOOK.md) lists the commands for every experiment, step by step: screening,
+the TIMPANI benchmark, ablations and the external baselines. [`doc/RESULTS.md`](doc/RESULTS.md) maps
+each `results_*/` directory to the figure or table it produces, and the plotting and analysis
+scripts are in `notebook/`.
+
+The experiments added during review (scaffold and compound-disjoint splits, pool-matched controls,
+and all 36 eligible RepoRT datasets) are on the
+[`reproduce`](https://github.com/josiehong/TIMPANI/tree/reproduce) branch.
 
 ## Citation
 
