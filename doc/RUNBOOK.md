@@ -51,6 +51,27 @@ bash baselines/run_all_baselines.sh   # all four, 5-fold CV, seed 42 -> baseline
 ```
 Each method uses its authors' published training configuration on the same folds. The three non-metadata methods diverge on most low-data folds (catastrophic R²); Graphormer-RT is the only stable external baseline and the primary comparison point.
 
+## 7. Revision experiments — controls and stricter splits
+One driver runs every experiment added in revision. Each takes a GPU id and optional
+targets (default: the ten TL-difficult ones) and writes `results_revision/<experiment>/`.
+Reruns skip targets whose result CSV is complete. Logs go to `results_revision/<experiment>/logs/`.
+```bash
+bash scripts/run_revision.sh pool-files                 # exclusion files (CPU, first)
+bash scripts/run_revision.sh all-targets 0              # TIMPANI on the other eligible datasets
+SEED=43 bash scripts/run_revision.sh fold-seed 0        # fresh CV partition, TL + TIMPANI
+bash scripts/run_revision.sh pool-tl 0                  # TL pre-trained on TIMPANI's pool
+bash scripts/run_revision.sh nearest-source 0           # TL from the k = 1, 3, 5 nearest sources
+bash scripts/run_revision.sh no-meta 0                  # TIMPANI with --inner_steps 0
+bash scripts/run_revision.sh pooled-erm 0               # pool + target training fold, no meta-learning
+bash scripts/run_revision.sh compound-disjoint 0        # test-fold molecules removed from the pool
+bash scripts/run_revision.sh scaffold 0                 # Bemis-Murcko scaffold split, all arms
+bash scripts/run_revision.sh metadata 0                 # Graphormer-RT: permuted metadata, no fine-tuning
+python notebook/analyze_overlap.py                      # compound overlap with the pool (CPU)
+python notebook/revision_stats.py                       # -> results_revision/analysis.md
+```
+Split an experiment across GPUs by giving each call a disjoint target list. The fresh
+partitions use `SEED=43` and `SEED=44`; `compound-disjoint` takes `SEED` the same way.
+
 ## Conventions
 - Seed 42 (`-s 42`), 5-fold CV, per-task RT normalization, deduplication on.
 - Huber loss (δ = 1). Fine-tuning stops early with patience 20.

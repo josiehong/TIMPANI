@@ -14,4 +14,4 @@ What each `results_*/` directory holds and which paper artifact it produces. Gen
 | `results_dataeff/` | **Fig 3** | data-efficiency subsampling (`sc`/`tl`/`tp`) on 0183, read by `plot_dataeff.py` |
 | `results_ablation_0183/` | **App B.4, Table 9** | hyperparameter sensitivity (meta-steps, episode size `k`) on 0183 |
 | `results_landscape_ckpt/` | Fig 4 | loss-landscape checkpoints — **CURRENTLY EMPTY**; regenerate via `scripts/run_landscape_ckpt.sh` if Fig 4 needs rebuilding |
-
+| `results_revision/` | revision experiments (§7 of RUNBOOK) | controls, fresh CV partitions, compound-disjoint and scaffold splits, all eligible targets, Graphormer-RT metadata controls; `analysis.md` from `notebook/revision_stats.py` |
