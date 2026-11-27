@@ -447,6 +447,10 @@ def main():
                              "'default' = per-dimension imputation; "
                              "'zero' = zero-fill (corruption for physical fields); "
                              "'shuffle' = corrupted (permuted) metadata")
+    parser.add_argument("--finetune_epochs", type=int, default=None,
+                        help="override the config; 0 evaluates the pre-trained model as is")
+    parser.add_argument("--results_dir", type=str, default=None,
+                        help="override the config's results_dir")
     parser.add_argument("--verbose", action="store_true", default=True)
     args = parser.parse_args()
     # distinct output label per degraded run so it never overwrites the clean stienstra2025 CSVs
@@ -454,6 +458,10 @@ def main():
         f"{METHOD}_{args.degrade_meta_mode}{int(round(args.degrade_meta_rate * 100))}"
 
     cfg = load_config(args.config)
+    if args.finetune_epochs is not None:
+        cfg["finetune_epochs"] = args.finetune_epochs
+    if args.results_dir is not None:
+        cfg["results_dir"] = args.results_dir
 
     device = torch.device(
         f"cuda:{args.device}" if torch.cuda.is_available() and args.device >= 0 else "cpu"
