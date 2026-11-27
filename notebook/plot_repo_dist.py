@@ -8,7 +8,7 @@ makes the paper's premise concrete: most conditions are data-scarce (median ~83,
 conventional single-source TL leans on.
 
 Input : data/RepoRT/processed_data/<id>/<id>_rtdata_canonical_success.tsv  (per study)
-Output: doc/latex/figure/repo_dist.pdf (+ .png preview)
+Output: doc/figures/repo_dist.pdf (+ .png preview)
 Run   : python notebook/plot_repo_dist.py   (from repo root)
 """
 import os, glob, warnings
@@ -25,7 +25,7 @@ plt.rcParams.update({   # shared figure style (matches Figs 1-5)
 })
 
 ROOT = "data/RepoRT/processed_data"
-OUT = "doc/latex/figure"
+OUT = "doc/figures"
 SP = OUT  # PNG previews go next to the PDFs
 SMRT = 80038          # METLIN-SMRT, RepoRT 0186 (the lone large single-source)
 
