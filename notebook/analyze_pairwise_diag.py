@@ -14,7 +14,7 @@ transfer better while molecular overlap does not explain it. This removes the "i
 objection and multiplies the sample size (pairs, not targets).
 
 Inputs : results_pairwise_diag/diag_<source>_<target>.csv (per-fold), RepoRT metadata + TSVs.
-Output : doc/latex/figure/pairwise_diag_{condition,molecular}.pdf (+ .png); prints stats table.
+Output : doc/figures/pairwise_diag_{condition,molecular}.pdf (+ .png); prints stats table.
          Per-dataset fingerprints cached to results_pairwise_diag/_fp_cache.npz.
 Run    : python notebook/analyze_pairwise_diag.py     (from repo root)
 """
@@ -40,7 +40,7 @@ from rdkit.Chem import AllChem
 from rdkit import RDLogger; RDLogger.DisableLog("rdApp.*")
 
 RES = "results_pairwise_diag"
-OUT = "doc/latex/figure"
+OUT = "doc/figures"
 ROOT = yaml.safe_load(open("scripts/config_timp.yaml"))["repo_rt_root"]
 FPC = os.path.join(RES, "_fp_cache.npz")
 NUM = ["length", "particle", "col_id", "flow", "start_b", "grad_max", "dur"]

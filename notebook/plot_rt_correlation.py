@@ -7,7 +7,7 @@ pool used by TIMPANI. (The compound-count histogram of earlier versions is dropp
 Pool = the void-filtered screened RepoRT datasets (>=100 eluting compounds; results_screen_rerun),
  minus the near-dup drops (0184/0383);
 mode read from each dataset's *_info.tsv method.type. All data is local (RepoRT TSVs). Run:
-    python notebook/plot_rt_correlation.py [OUT_PDF]   # default doc/latex/figure/pool_rt_correlation.pdf
+    python notebook/plot_rt_correlation.py [OUT_PDF]   # default doc/figures/pool_rt_correlation.pdf
 """
 import os
 import sys
@@ -25,7 +25,7 @@ from scipy.stats import pearsonr
 from rdkit import RDLogger
 RDLogger.DisableLog("rdApp.*")
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "doc/latex/figure/pool_rt_correlation.pdf"
+OUT = sys.argv[1] if len(sys.argv) > 1 else "doc/figures/pool_rt_correlation.pdf"
 DROP = {"report0184", "report0383"}
 MIN_SHARED = 5   # min shared compounds for a retention-time correlation
 

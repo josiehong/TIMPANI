@@ -13,7 +13,7 @@ under two losses. Panel indices (a)/(b) are added by LaTeX, not baked into the i
 
 Panels share identical left/right margins (fixed, not bbox-tight) so the TL and TIMPANI guides
 line up when the subfigures are stacked. Illustrative curves, no data. Run:
-    python notebook/plot_training_landscape.py [OUT_DIR]   # default doc/latex/figure/
+    python notebook/plot_training_landscape.py [OUT_DIR]   # default doc/figures/
 """
 import os
 import sys
@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import ConnectionPatch
 
-OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else "doc/latex/figure"
+OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else "doc/figures"
 
 NATURE = {   # font sizes matched to Figure 1 (plot_rt_correlation.py)
     "font.family": "sans-serif",

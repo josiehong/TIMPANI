@@ -12,7 +12,7 @@ For the camera-ready, report0183 also writes a single 1x2 figure (TL | TIMPANI, 
 scale) sized for one ACM column: loss_landscape_report0183_pair.pdf.
 
 Reads checkpoints_timp/{timp_align_<t>_gin_fold0, tl_init_smrt}.pt + each target's NPZ.
-Writes doc/latex/figure/loss_landscape_*.pdf (+ .png previews).  Runs from any directory.
+Writes doc/figures/loss_landscape_*.pdf (+ .png previews).  Runs from any directory.
 """
 import warnings, os, sys
 warnings.filterwarnings("ignore")
@@ -41,7 +41,7 @@ DEV = os.environ.get("LL_DEVICE", "cpu")            # CPU by default (does not f
 GRID, SPAN = 21, 1.0
 TL_CK = "checkpoints_timp/tl_init_smrt.pt"          # single-source SMRT GIN init (shared)
 TARGETS = ["report0183", "report0185", "report0264", "report0027", "report0401"]  # 0401 auto-skips until checkpoint exists
-OUT = "doc/latex/figure"
+OUT = "doc/figures"
 SP = OUT                                            # PNG previews go next to the PDFs
 os.makedirs(OUT, exist_ok=True)
 

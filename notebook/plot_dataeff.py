@@ -8,7 +8,7 @@ target TRAIN-fold cap (test untouched); 0183's 5-fold train fold holds ~92 compo
 largest point is the full fold (labelled 92).
 
 Input : results_dataeff/summary.csv  (rows sc_n{N}/tl_n{N}/tp_n{N}_report0183)
-Output: doc/latex/figure/performance_sample_{r2,medae}.pdf  (two subfigures of fig:data_efficiency)
+Output: doc/figures/performance_sample_{r2,medae}.pdf  (two subfigures of fig:data_efficiency)
 Run   : python notebook/plot_dataeff.py   (from repo root)
 """
 import os, csv, warnings
@@ -25,7 +25,7 @@ plt.rcParams.update({   # shared figure style (matches Figs 1, 2, 3, 5)
 })
 
 SUMMARY = "results_dataeff/summary.csv"
-OUT = "doc/latex/figure"
+OUT = "doc/figures"
 SIZES = [40, 60, 80, 92]
 # SC gray, TL cornflowerblue, TIMPANI tomato
 SERIES = [("sc", "SC", "0.55", "o", "--"),
