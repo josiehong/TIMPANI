@@ -76,8 +76,8 @@ Per-fold metrics and a summary go to `results_quickstart/`.
 This `reproduce` branch adds the experiments from the paper's revision: scaffold and
 compound-disjoint splits, pool-matched controls, and all 36 eligible RepoRT datasets. Their commands
 are in section 7 of the runbook, and `python notebook/revision_stats.py` writes the summary to
-`results_revision/analysis.md`. If you only want to run TIMPANI on your own data, use the
-[`main`](https://github.com/josiehong/TIMPANI) branch, which leaves out these extra options.
+`results_revision/analysis.md`. If you only want to use TIMPANI, the
+[`main`](https://github.com/josiehong/TIMPANI) branch has the same method without these options.
 
 ## Citation
 
