@@ -10,11 +10,6 @@ relevant to the target. The prediction head is then fine-tuned with the encoder 
 works with any backbone and needs no per-dataset chromatographic metadata: the RP/HILIC mode label
 only selects the source pool.
 
-On ten RepoRT datasets where conventional transfer learning does poorly (TL R² below 0.8), TIMPANI
-raises mean R² from 0.60 to 0.68 (paired Wilcoxon *p* = 0.02). It performs comparably to
-Graphormer-RT, which uses chromatographic metadata (0.68 vs. 0.70, *p* = 0.77), and fine-tunes about
-34× faster (4 s vs. 138 s per fold).
-
 ## Repository structure
 
 ```
