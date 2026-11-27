@@ -47,14 +47,26 @@ pip install -e .
 
 Verify the install with `python -c "import timp"`.
 
-## Usage
-
-Prepare the data once:
+## Quick start
 
 ```bash
-bash scripts/get_data.sh            # download RepoRT + METLIN-SMRT into data/
-python scripts/preprocess_graph.py  # build molecular graphs
+bash scripts/get_data.sh                  # clone RepoRT, download METLIN-SMRT, build graphs
+
+# 1. Check the install: a tiny run on CPU (few source tasks, one fold)
+python scripts/run_timp.py -t report0183 --smoke --device -1 \
+    --meta_steps 40 --k_support 8 --k_query 8 --max_per_ds 32 --max_tasks 4 --finetune_epochs 3
+
+# 2. TIMPANI on one target with the paper's settings (one GPU, 5-fold CV)
+python scripts/compute_pool_exclusion.py  # which pool datasets to exclude per target
+python scripts/run_timp.py -t report0183 --device 0 --backbone gin --strategy timpani \
+    --align both --meta_steps 4000 --finetune_freeze_encoder \
+    --pool_exclusion results_screen/pool_exclusion_mode.json --results_dir results_quickstart
 ```
+
+The first command prints the fold-0 MAE and R2. The second writes per-fold metrics and a summary
+to `results_quickstart/`.
+
+## Usage
 
 [`doc/RUNBOOK.md`](doc/RUNBOOK.md) lists the commands for every experiment, step by step: screening,
 the TIMPANI benchmark, ablations and the external baselines. [`doc/RESULTS.md`](doc/RESULTS.md) maps
