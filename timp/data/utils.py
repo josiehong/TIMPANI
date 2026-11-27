@@ -182,6 +182,83 @@ def kfold_split(n_or_smiles, cv_id, n_splits=5, seed=42):
     return train_idx, test_idx
 
 
+def scaffold_kfold_split(smiles, cv_id, n_splits=5, seed=42):
+    """
+    Scaffold-grouped k-fold split (Bemis-Murcko, chirality ignored).
+
+    All compounds sharing a scaffold land in the same fold, so test scaffolds are
+    unseen in training. Scaffold groups larger than n / (2 * n_splits) are placed
+    first, largest first, each into the currently smallest fold; the remaining
+    groups are shuffled with ``seed`` and placed the same way. Acyclic molecules
+    share the empty scaffold. Same interface and FOLD_SEED override as
+    ``kfold_split``.
+    """
+    from rdkit.Chem.Scaffolds import MurckoScaffold
+
+    seed = int(os.environ.get("FOLD_SEED", seed))
+    groups = {}
+    for i, smi in enumerate(smiles):
+        mol = Chem.MolFromSmiles(str(smi))
+        scaffold = ""
+        if mol is not None:
+            scaffold = MurckoScaffold.MurckoScaffoldSmiles(
+                mol=mol, includeChirality=False)
+        groups.setdefault(scaffold, []).append(i)
+
+    n = len(smiles)
+    big = [g for g in groups.values() if len(g) > n / (2 * n_splits)]
+    small = [g for g in groups.values() if len(g) <= n / (2 * n_splits)]
+    big.sort(key=len, reverse=True)
+    np.random.RandomState(seed).shuffle(small)
+
+    folds = [[] for _ in range(n_splits)]
+    for group in big + small:
+        folds[int(np.argmin([len(f) for f in folds]))].extend(group)
+    test_idx = np.array(sorted(folds[cv_id]), dtype=int)
+    train_idx = np.setdiff1d(np.arange(n), test_idx)
+    return train_idx, test_idx
+
+
+def cv_split(smiles, cv_id, n_splits=5, seed=42, scheme="random"):
+    """Target CV split: random k-fold (``scheme="random"``) or scaffold k-fold."""
+    if scheme == "scaffold":
+        return scaffold_kfold_split(smiles, cv_id, n_splits=n_splits, seed=seed)
+    if scheme != "random":
+        raise ValueError(f"unknown split scheme: {scheme}")
+    return kfold_split(smiles, cv_id, n_splits=n_splits, seed=seed)
+
+
+def drop_molecules(tasks, smiles_to_drop, min_mols):
+    """
+    Remove molecules from upstream tasks, e.g. a target's test-fold compounds.
+
+    Each task is a dict with parallel ``smiles``, ``graphs`` and ``labels``
+    entries (labels: an indexable tensor or array). Tasks left with fewer than
+    ``min_mols`` molecules are dropped. Labels keep the task's normalization.
+
+    Returns:
+        (kept_tasks, n_removed): the filtered tasks and the number of
+        molecules removed across all tasks.
+    """
+    kept, n_removed = [], 0
+    for task in tasks:
+        keep = [i for i, smi in enumerate(task["smiles"])
+                if smi not in smiles_to_drop]
+        n_removed += len(task["smiles"]) - len(keep)
+        if len(keep) < min_mols:
+            continue
+        if len(keep) == len(task["smiles"]):
+            kept.append(task)
+            continue
+        kept.append({
+            **task,
+            "smiles": [task["smiles"][i] for i in keep],
+            "graphs": [task["graphs"][i] for i in keep],
+            "labels": task["labels"][keep],
+        })
+    return kept, n_removed
+
+
 def random_val_split(train_idx, val_ratio=0.1, seed=42):
     """
     Split train_idx into train_subset and val_subset.
