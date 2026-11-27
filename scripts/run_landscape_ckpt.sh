@@ -4,7 +4,7 @@
 # collision-proof, so these stay stable. Waits for a GPU to free (batch/repcv to finish), then
 # runs there. Skips any target whose seed-42 checkpoint already exists (e.g. 0401 from the batch).
 set -uo pipefail
-cd /data/yuhhong/TIMPANI
+cd "$(dirname "$0")/.."
 LOG=baselines/logs
 EXCL=results_screen/pool_exclusion_mode.json
 TP="--align_meta_batch 4 --meta_steps 4000 --k_support 16 --k_query 16 --max_per_ds 100 --finetune_freeze_encoder --pool_exclusion $EXCL"

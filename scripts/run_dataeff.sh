@@ -5,7 +5,7 @@
 # matching the main benchmark), NOT SMRT-only. Sizes fit 0183's ~92-compound 5-fold train fold;
 # the top point (label 92) is the FULL train fold (subsample_n=0). Results -> results_dataeff/.
 set -uo pipefail
-cd /data/yuhhong/TIMPANI
+cd "$(dirname "$0")/.."
 OUT=results_dataeff; LOG=baselines/logs; mkdir -p "$OUT" "$LOG"
 EXCL=results_screen/pool_exclusion_mode.json
 DLOG="$LOG/dataeff.log"

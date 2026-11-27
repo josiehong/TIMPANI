@@ -4,7 +4,7 @@ progressively zeroed, vs the flat metadata-free GIN+TIMPANI line. Prints a rate 
 (R2 and MedAE), the per-rate averages, the crossover rate, and saves a curve figure."""
 import os, csv, numpy as np
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-ROOT="/data/yuhhong/TIMPANI"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repository root
 TGTS=["report0027","report0180","report0183","report0185","report0262",
       "report0263","report0264","report0382","report0401","report0420"]
 RATES=[0.0,0.25,0.5,0.75,1.0]

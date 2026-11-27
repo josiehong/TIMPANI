@@ -8,7 +8,7 @@
 # Pretraining is cached on each baseline's first target, so every baseline loops its targets
 # SEQUENTIALLY; different baselines run concurrently on GPUs 0 and 1.
 set -uo pipefail
-cd /data/yuhhong/TIMPANI
+cd "$(dirname "$0")/.."
 LOG=baselines/logs; mkdir -p "$LOG" baselines/results
 NW=14
 

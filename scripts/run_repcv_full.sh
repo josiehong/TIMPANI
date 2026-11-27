@@ -21,7 +21,7 @@
 # (point it at results_repcv_full; see the plan doc).
 # =============================================================================
 set -uo pipefail
-REPO="${TIMPANI_ROOT:-/data/yuhhong/TIMPANI}"
+REPO="${TIMPANI_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$REPO"
 
 GPU="${1:-0}"; shift || true

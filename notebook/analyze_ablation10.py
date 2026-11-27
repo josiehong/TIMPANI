@@ -2,9 +2,9 @@
 """10-target component ablation + paired significance on the alignment step.
 Reads pool_s{seed}/anchor_s{seed}/align_s{seed} rungs (results_gin_batch/summary.csv), averages
 over seeds 42/43/44, and tests +alignment vs pool and vs +anchoring (paired Wilcoxon)."""
-import csv, numpy as np
+import csv, os, numpy as np
 from scipy.stats import wilcoxon
-ROOT="/data/yuhhong/TIMPANI"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repository root
 TGTS=["report0027","report0180","report0183","report0185","report0262",
       "report0263","report0264","report0382","report0401","report0420"]
 SEEDS=[42,43,44]

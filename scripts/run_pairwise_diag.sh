@@ -24,7 +24,7 @@
 # Results -> results_pairwise_diag/  (one CSV per pair: diag_<source>_<target>.csv)
 # =============================================================================
 set -uo pipefail
-REPO="${TIMPANI_ROOT:-/data/yuhhong/TIMPANI}"
+REPO="${TIMPANI_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$REPO"
 
 GPU="${1:-0}"; shift || true

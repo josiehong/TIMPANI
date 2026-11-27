@@ -8,7 +8,7 @@
 #      (0183,0027 HILIC; 0264,0401 RP), seeds 42/43/44.
 #   C. Data efficiency on 0382 (RP, ~386) and 0185 (HILIC, ~145): SC/TL/TIMPANI vs train size.
 set -uo pipefail
-cd /data/yuhhong/TIMPANI
+cd "$(dirname "$0")/.."
 GPU="${1:-0}"
 LOG=baselines/logs; mkdir -p "$LOG"
 EXCL=results_screen/pool_exclusion_mode.json

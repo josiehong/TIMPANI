@@ -4,7 +4,7 @@
 # NOTE: single-run per config -> ~+-0.05 GPU non-determinism; treat >~0.05 gains as candidates to
 # re-verify with extra seeds before adopting. Runs concurrently with GRT (GIN is light).
 set -o pipefail
-cd /data/yuhhong/TIMPANI
+cd "$(dirname "$0")/.."
 LOG=baselines/logs/ablation_0183.log
 OUT=results_ablation_0183
 mkdir -p "$OUT"

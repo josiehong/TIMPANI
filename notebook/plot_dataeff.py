@@ -43,7 +43,8 @@ def load():
     return d
 
 
-SP = "/tmp/claude-1925116/-data-yuhhong-TIMPANI/64dd76f7-892e-41e4-b4e4-6d2b2e44ad78/scratchpad"
+SP = OUT  # PNG previews go next to the PDFs
+os.makedirs(OUT, exist_ok=True)
 
 
 def main():
