@@ -1,13 +1,14 @@
 # Experiment runbook
 
-Reproducible commands for the TIMPANI / GIN experiments. Run from the repo root in the `gnn` conda
-env. Backbone is fixed (`GNN_ARCH` in `scripts/run_timp.py` for GIN, `scripts/config_timp.yaml` for
-Graphormer-RT); loss is Huber(δ=1); dedup and per-task RT normalization are always on. This machine
-has 2 GPUs (0, 1) — pass ids explicitly.
+Commands for the paper's main experiments; the revision experiments are on the `reproduce`
+branch. Run them from the repository root in the `timp` conda environment (see the README for
+installation). The backbone settings are fixed in code: `GNN_ARCH` in `scripts/run_timp.py` for
+GIN and `scripts/config_timp.yaml` for Graphormer-RT. All runs use the Huber loss (δ = 1),
+deduplication and per-task RT normalization. GPU ids are always passed explicitly.
 
 ## 0. Environment
 ```bash
-conda activate gnn            # RDKit + installed `timp` package (pip install -e . if `import timp` fails)
+conda activate timp           # has RDKit and the timp package; run pip install -e . if import timp fails
 ```
 
 ## 1. Data prep (once)
@@ -16,14 +17,16 @@ bash scripts/get_data.sh            # clone RepoRT + download METLIN-SMRT
 python scripts/preprocess_graph.py  # -> data/processed_graph/smrt.csv + dataset_graph_report*.npz
 ```
 
-## 2. Screen — SC + conventional TL over all datasets
+## 2. Screen: scratch and conventional TL on every dataset
 ```bash
 bash scripts/run_screen.sh "0 1"    # shard across GPUs (single GPU: run_screen.sh 0)
 ```
-Output: `results_screen/{scratch_gin,tl_gin}_report*.csv` + `summary.csv`. TL-difficult = `tl_gin` R² < 0.8.
+Output: `results_screen/{scratch_gin,tl_gin}_report*.csv` and `summary.csv`. A dataset is
+TL-difficult when `tl_gin` R² is below 0.8.
 
-## 3. Single run — the `run_timp.py` driver
-`--strategy scratch|tl|timpani`, `--backbone gin|grt`. Example (TIMPANI, GIN):
+## 3. A single run with `run_timp.py`
+Choose the method with `--strategy scratch|tl|timpani` and the backbone with `--backbone gin|grt`.
+TIMPANI with GIN:
 ```bash
 python scripts/run_timp.py -t report0264 -s 42 --n_folds 5 --device 0 \
     --backbone gin --strategy timpani --align both --align_meta_batch 4 --meta_steps 4000 \
@@ -31,17 +34,19 @@ python scripts/run_timp.py -t report0264 -s 42 --n_folds 5 --device 0 \
     --pool_exclusion results_screen/pool_exclusion_mode.json --results_dir results_timp_benchmark_gin
 ```
 
-## 4. Go/no-go — TIMPANI vs TL vs scratch
+## 4. Go/no-go check: TIMPANI, TL and scratch
 ```bash
-bash scripts/run_gonogo.sh 0        # GPU id; GRT needs a GPU
+bash scripts/run_gonogo.sh 0        # GPU id (Graphormer-RT needs a GPU)
 ```
-Output: `results_gonogo/summary.csv`. GO if TIMPANI > TL on GIN and ≥ TL on GRT.
+Output: `results_gonogo/summary.csv`. The check passes if TIMPANI beats TL on GIN and at least ties
+it on Graphormer-RT.
 
-## 5. Benchmark — 14 targets at a matched per-mode pool
-Targets (14): difficult 0027 0183 0185 0262 0263 0264 0382 0401 0402 0420 + easy 0327 0390 0391 0397.
-(0432/0435 dropped: 23/52 compounds after void removal, below the 100-compound preprocessing floor.
-0027 kept: 104 compounds after void removal — deduplicating replicate measurements leaves 86 unique.)
-Two near-duplicate pairs are merged into their representatives (report 0184→0183, 0383→0382).
+## 5. Benchmark: 14 targets with a matched per-mode pool
+The 14 targets are ten difficult ones (0027 0183 0185 0262 0263 0264 0382 0401 0402 0420) and four
+easy ones (0327 0390 0391 0397). 0432 and 0435 are dropped: after void removal they have 23 and 52
+compounds, below the 100-compound preprocessing floor. 0027 stays with 104 compounds after void
+removal, 86 of them unique once replicate measurements are deduplicated.
+Two near-duplicate pairs are merged into one dataset each (0184 into 0183, 0383 into 0382).
 The pool excludes each target's same-condition replicates (RP 193 / HILIC 28 tasks).
 ```bash
 python scripts/compute_pool_exclusion.py            # -> results_screen/pool_exclusion{,_mode}.json
@@ -49,11 +54,12 @@ bash scripts/run_timp_benchmark.sh gin 0 1          # GIN track -> results_timp_
 bash scripts/run_timp_benchmark.sh grt 0 1          # GRT track -> results_timp_benchmark_grt/ (same pool)
 python baselines/stienstra2025/run.py -s 42 --n_folds 5 --device 0   # GRT SC/TL baseline, all 14 (--skip_pretrain to reuse)
 ```
-GIN SC/TL baselines are already in `results_screen/`. Output labels: `timp_gin` / `timp_grt`;
-Stienstra GRT baseline in `baselines/results/summary.csv`.
+The GIN scratch and TL baselines come from the screen in `results_screen/`. TIMPANI results are
+labeled `timp_gin` and `timp_grt`, and the Graphormer-RT baseline is in
+`baselines/results/summary.csv`.
 
-## 6. External RT baselines — the four-method comparison
-The four comparison baselines (DNNpwa, MDL-TL, MDC-ANN, Graphormer-RT) run from their own drivers:
+## 6. External RT baselines
+The four published baselines (DNNpwa, MDL-TL, MDC-ANN and Graphormer-RT) each have their own driver:
 ```bash
 bash baselines/run_all_baselines.sh   # all four, 5-fold CV, seed 42 -> baselines/results/summary.csv
 ```
@@ -62,6 +68,7 @@ non-metadata methods diverge on most low-data folds (catastrophic R²); Graphorm
 stable external baseline and the primary comparison point.
 
 ## Conventions
-- Seed 42 (`-s 42`), 5-fold CV, per-task RT normalization, dedup on.
-- Loss Huber(δ=1); fine-tune early-stops (patience 20). GIN TL upstream = METLIN-SMRT; GRT = RepoRT mode-pool.
-- Logs append to `baselines/logs/<...>.log` — read the tail on failure.
+- Seed 42 (`-s 42`), 5-fold CV, per-task RT normalization, deduplication on.
+- Huber loss (δ = 1). Fine-tuning stops early with patience 20.
+- TL pre-trains GIN on METLIN-SMRT and Graphormer-RT on the RepoRT pool of the same mode.
+- Logs append to `baselines/logs/<...>.log`. If a run fails, check the end of its log.

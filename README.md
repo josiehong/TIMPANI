@@ -35,8 +35,8 @@ TIMPANI requires Python ≥ 3.9, PyTorch, [RDKit](https://www.rdkit.org/), and
 [DGL](https://www.dgl.ai/). RDKit and DGL have platform-specific installs, so we recommend conda:
 
 ```bash
-conda create -n timpani python=3.10
-conda activate timpani
+conda create -n timp python=3.10
+conda activate timp
 
 # RDKit (conda-forge is the most reliable channel)
 conda install -c conda-forge rdkit
