@@ -8,6 +8,9 @@ both modes). report0183 also writes the main-text names (loss_landscape_{tl,timp
 others feed the appendix grid (loss_landscape_{target}_{tl,timpani}). CPU by default so it does
 not contend with GPU training; set LL_DEVICE=cuda:0 to override.
 
+For the camera-ready, report0183 also writes a single 1x2 figure (TL | TIMPANI, shared color
+scale) sized for one ACM column: loss_landscape_report0183_pair.pdf.
+
 Reads checkpoints_timp/{timp_align_<t>_gin_fold0, tl_init_smrt}.pt + each target's NPZ.
 Writes doc/latex/figure/loss_landscape_*.pdf (+ .png previews).  Runs from any directory.
 """
@@ -59,9 +62,8 @@ def _dir(ref):  # random dir, per-tensor filter-normalized to |ref|
     return d
 
 
-def _panel(X, Yg, Z, vmax, name):
-    """TL and TIMPANI panels share vmax (per target) so their surfaces are directly comparable."""
-    fig, a = plt.subplots(figsize=(1.6, 1.6))
+def _draw(a, X, Yg, Z, vmax):
+    """One contour panel; the black star marks the initialization (grid center)."""
     a.contourf(X, Yg, Z, levels=np.linspace(0, vmax, 19), cmap=CMAP)
     a.contour(X, Yg, Z, levels=np.linspace(0, vmax, 10), colors="0.35", linewidths=0.25, alpha=0.4)
     a.plot(0, 0, marker="*", ms=6, color="black", markeredgecolor="white", markeredgewidth=0.5)
@@ -69,10 +71,30 @@ def _panel(X, Yg, Z, vmax, name):
     a.text(0.04, 0.96, f"$L={cl:.2f}$", transform=a.transAxes, ha="left", va="top",
            fontsize=6.5, color="white",
            bbox=dict(boxstyle="round,pad=0.15", fc="#1f3d7a", ec="none", alpha=0.85))
-    a.set_xlabel(r"$\delta_1$"); a.set_ylabel(r"$\delta_2$"); a.set_aspect("equal")
+    a.set_xlabel(r"$\delta_1$"); a.set_aspect("equal")
+
+
+def _panel(X, Yg, Z, vmax, name):
+    """TL and TIMPANI panels share vmax (per target) so their surfaces are directly comparable."""
+    fig, a = plt.subplots(figsize=(1.6, 1.6))
+    _draw(a, X, Yg, Z, vmax)
+    a.set_ylabel(r"$\delta_2$")
     fig.tight_layout()
     fig.savefig(f"{OUT}/{name}.pdf", bbox_inches="tight", pad_inches=0.02)
     fig.savefig(f"{SP}/{name}.png", dpi=140, bbox_inches="tight", pad_inches=0.02)
+    plt.close(fig)
+
+
+def _pair(X, Yg, Ztl, Zmp, vmax, name):
+    """1x2 figure (TL | TIMPANI) on one shared color scale, sized for a single ACM column."""
+    fig, axes = plt.subplots(1, 2, figsize=(3.3, 1.75), sharey=True)
+    for a, Z, title in ((axes[0], Ztl, "TL"), (axes[1], Zmp, "TIMPANI")):
+        _draw(a, X, Yg, Z, vmax)
+        a.set_title(title, pad=3)
+    axes[0].set_ylabel(r"$\delta_2$")
+    fig.tight_layout(w_pad=0.6)
+    fig.savefig(f"{OUT}/{name}.pdf", bbox_inches="tight", pad_inches=0.02)
+    fig.savefig(f"{SP}/{name}.png", dpi=200, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
 
@@ -116,6 +138,7 @@ def run_target(T):
     if T == "report0183":                             # main-text figure keeps its original names
         _panel(X, Yg, Ztl, vmax, "loss_landscape_tl")
         _panel(X, Yg, Zmp, vmax, "loss_landscape_timpani")
+        _pair(X, Yg, Ztl, Zmp, vmax, "loss_landscape_report0183_pair")   # camera-ready 1x2 figure
     return (T, Ztl[c, c], Zmp[c, c])
 
 
