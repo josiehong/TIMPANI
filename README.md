@@ -68,7 +68,16 @@ and the plotting and analysis scripts live in `notebook/`.
 
 ## Citation
 
-TBD
+```
+@article{Hong2026timpani,
+  author  = {Hong, Yuhui and Tang, Haixu},
+  title   = {{TIMPANI}: Target-Informed Pretraining for Retention-Time Prediction across Chromatographic Conditions},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.1101/2025.06.26.661631},
+  note    = {Accepted at KDD '27}
+}
+```
 
 ## License
 
