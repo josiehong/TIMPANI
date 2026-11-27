@@ -220,3 +220,10 @@ __marimo__/
 .DS_Store
 clean_pyc.sh
 doc/latex/
+
+# Review material (private; never commit)
+doc/rebuttal/
+doc/REBUTTAL_PLAN.md
+doc/321_TIMPANI_Target_Informed_Pr.pdf
+scripts/rebuttal/
+notebook/rebuttal_stats.py
