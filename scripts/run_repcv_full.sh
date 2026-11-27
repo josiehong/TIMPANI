@@ -22,7 +22,6 @@
 # =============================================================================
 set -uo pipefail
 REPO="${TIMPANI_ROOT:-/data/yuhhong/TIMPANI}"
-export PATH="${GNN_BIN:-/home/yuhhong/miniconda3/envs/gnn/bin}:$PATH"
 cd "$REPO"
 
 GPU="${1:-0}"; shift || true

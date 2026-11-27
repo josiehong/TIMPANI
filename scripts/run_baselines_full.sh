@@ -9,7 +9,6 @@
 # SEQUENTIALLY; different baselines run concurrently on GPUs 0 and 1.
 set -uo pipefail
 cd /data/yuhhong/TIMPANI
-export PATH=/home/yuhhong/miniconda3/envs/gnn/bin:$PATH
 LOG=baselines/logs; mkdir -p "$LOG" baselines/results
 NW=14
 

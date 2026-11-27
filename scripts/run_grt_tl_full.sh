@@ -11,7 +11,6 @@
 # start clean). Runs on ONE GPU (GRT pretrain is memory-heavy); pass the id as $1 (default 0).
 set -uo pipefail
 cd /data/yuhhong/TIMPANI
-export PATH=/home/yuhhong/miniconda3/envs/gnn/bin:$PATH
 GPU="${1:-0}"
 LOG=baselines/logs; mkdir -p "$LOG"
 BK="baselines/results/_stienstra_prev_$(ls baselines/results/stienstra2025_report0185.csv >/dev/null 2>&1 && echo old)"

@@ -5,7 +5,6 @@
 # re-verify with extra seeds before adopting. Runs concurrently with GRT (GIN is light).
 set -o pipefail
 cd /data/yuhhong/TIMPANI
-export PATH=/home/yuhhong/miniconda3/envs/gnn/bin:$PATH
 LOG=baselines/logs/ablation_0183.log
 OUT=results_ablation_0183
 mkdir -p "$OUT"
