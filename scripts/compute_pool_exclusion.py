@@ -142,10 +142,59 @@ def same_condition(a, b):
     )
 
 
+def find_exclusions(targets, root, rule="condition", min_mols=MIN_MOLS):
+    """Same-mode pool datasets to exclude for each target under ``rule``.
+
+    Returns:
+        (excl, mode, comp): {target: sorted excluded ids}, {id: mode} and
+        {id: set of canonical SMILES} for every RepoRT dataset.
+    """
+    ids = all_report_ids(root)
+    print(f"[excl] {len(ids)} RepoRT datasets under {root}; rule={rule}; min_mols={min_mols}")
+    rt = {i: load_dataset_rt(i, root) for i in ids}
+    comp = {i: set(rt[i]) for i in ids}
+    mode = {i: dataset_mode(i, root) for i in ids}
+    eligible = {i for i in ids if len(comp[i]) >= min_mols}
+    cond = {}
+    if rule == "condition":
+        cond = {i: key_condition(i, root) for i in eligible | set(targets)}
+    print(f"[excl] pool-eligible (>= {min_mols} mols): "
+          f"RP {sum(mode[i] == 'RP' for i in eligible)}, "
+          f"HILIC {sum(mode[i] == 'HILIC' for i in eligible)}")
+
+    out = {}
+    for t in targets:
+        rt_t = rt.get(t, {})
+        if not rt_t:
+            print(f"[excl] {t}: no RepoRT TSV, empty exclusion")
+            out[t] = []
+            continue
+        excl = []
+        for j in eligible:
+            if j == t or mode[j] != mode[t]:
+                continue
+            shared = set(rt_t) & comp[j]
+            if not shared or len(shared) / min(len(rt_t), len(comp[j])) < OVERLAP_THRESH:
+                continue
+            if rule == "condition":
+                if same_condition(cond.get(t), cond.get(j)):
+                    excl.append(j)
+            elif len(shared) < MIN_SHARED:
+                excl.append(j)
+            else:
+                r = pearsonr([rt_t[s] for s in shared], [rt[j][s] for s in shared])[0]
+                if abs(r) >= RTCORR_THRESH:
+                    excl.append(j)
+        out[t] = sorted(excl)
+        print(f"[excl] {t} ({mode[t]}, {len(rt_t)} mols): {len(excl)} excluded {out[t]}")
+    return out, mode, comp
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rule", choices=["condition", "rt"], default="condition")
-    ap.add_argument("--min_mols", type=int, default=MIN_MOLS, help="pool eligibility = k_support+k_query")
+    ap.add_argument("--min_mols", type=int, default=MIN_MOLS,
+                    help="pool eligibility = k_support + k_query")
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--out_mode", default=OUT_MODE)
     ap.add_argument("targets", nargs="*")
@@ -154,41 +203,10 @@ def main():
 
     cfg = yaml.safe_load(open(CONFIG))
     root = cfg["repo_rt_root"]
-    targets = args.targets or sorted(set(cfg.get("hilic_targets", [])) | set(cfg.get("rp_targets", [])))
-
-    ids = all_report_ids(root)
-    print(f"[excl] {len(ids)} RepoRT datasets under {root}; rule={args.rule}; min_mols={min_mols}")
-    rt = {i: load_dataset_rt(i, root) for i in ids}
-    comp = {i: set(rt[i]) for i in ids}
-    mode = {i: dataset_mode(i, root) for i in ids}
-    eligible = {i for i in ids if len(comp[i]) >= min_mols}
-    cond = {i: key_condition(i, root) for i in eligible | set(targets)} if args.rule == "condition" else {}
-    print(f"[excl] pool-eligible (>= {min_mols} mols): RP {sum(mode[i]=='RP' for i in eligible)}, "
-          f"HILIC {sum(mode[i]=='HILIC' for i in eligible)}")
-
-    out = {}
-    for t in targets:
-        rt_t = rt.get(t, {})
-        if not rt_t:
-            print(f"[excl] {t}: no RepoRT TSV — empty exclusion"); out[t] = []; continue
-        excl = []
-        for j in eligible:
-            if j == t or mode[j] != mode[t]:
-                continue
-            shared = set(rt_t) & comp[j]
-            if not shared or len(shared) / min(len(rt_t), len(comp[j])) < OVERLAP_THRESH:
-                continue
-            if args.rule == "condition":
-                if same_condition(cond.get(t), cond.get(j)):
-                    excl.append(j)
-            else:  # rt
-                if len(shared) < MIN_SHARED:
-                    excl.append(j); continue
-                r = pearsonr([rt_t[s] for s in shared], [rt[j][s] for s in shared])[0]
-                if abs(r) >= RTCORR_THRESH:
-                    excl.append(j)
-        out[t] = sorted(excl)
-        print(f"[excl] {t} ({mode[t]}, {len(rt_t)} mols): {len(excl)} excluded {sorted(excl)}")
+    targets = args.targets or sorted(set(cfg.get("hilic_targets", []))
+                                     | set(cfg.get("rp_targets", [])))
+    out, mode, comp = find_exclusions(targets, root, args.rule, min_mols)
+    ids = list(comp)
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     json.dump(out, open(args.out, "w"), indent=1)
