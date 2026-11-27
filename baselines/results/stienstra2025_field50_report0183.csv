@@ -1,0 +1,2 @@
+timestamp,method,target_dataset,fold,MAE,MedAE,R2,train_sec,infer_sec
+2026-07-21 19:02:39,stienstra2025_field50,report0183,0,1.919,1.7382,0.6546,44.35,0.1064
