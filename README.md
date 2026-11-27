@@ -42,21 +42,32 @@ Verify the install with `python -c "import timp"`.
 
 ## Quick start
 
-```bash
-bash scripts/get_data.sh                  # clone RepoRT, download METLIN-SMRT, build graphs
+Download five RepoRT datasets (17 MB): the HILIC target 0183 and four HILIC source conditions from other labs.
 
-# 1. Check the install: a tiny run on CPU (few source tasks, one fold)
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/michaelwitting/RepoRT.git data/RepoRT
+git -C data/RepoRT sparse-checkout set processed_data/{0183,0044,0225,0227,0228}
+```
+
+Run a small TIMPANI job on CPU: meta-pre-train on the four sources, then fine-tune on one fold of 0183. It takes about 3 minutes and ends with a line like `[stage2/smoke] fold0: MAE=2.99 MedAE=2.92 R2=0.2871`. With 40 meta-steps and 3 epochs this checks the pipeline, not the paper's accuracy.
+
+```bash
 python scripts/run_timp.py -t report0183 --smoke --device -1 \
     --meta_steps 40 --k_support 8 --k_query 8 --max_per_ds 32 --max_tasks 4 --finetune_epochs 3
+```
 
-# 2. TIMPANI on one target with the paper's settings (one GPU, 5-fold CV)
-python scripts/compute_pool_exclusion.py  # which pool datasets to exclude per target
+For the paper's setting, download the full data (all of RepoRT and METLIN-SMRT, then build the graphs) and run TIMPANI on one GPU with 5-fold CV and the whole same-mode pool:
+
+```bash
+git -C data/RepoRT sparse-checkout disable    # fetch the rest of RepoRT
+bash scripts/get_data.sh                       # METLIN-SMRT and molecular graphs
+python scripts/compute_pool_exclusion.py       # which pool datasets to exclude per target
 python scripts/run_timp.py -t report0183 --device 0 --backbone gin --strategy timpani \
     --align both --meta_steps 4000 --finetune_freeze_encoder \
     --pool_exclusion results_screen/pool_exclusion_mode.json --results_dir results_quickstart
 ```
 
-The first command prints the fold-0 MAE and R2. The second writes per-fold metrics and a summary to `results_quickstart/`.
+Per-fold metrics and a summary go to `results_quickstart/`.
 
 ## Usage
 
