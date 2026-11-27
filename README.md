@@ -73,7 +73,11 @@ Per-fold metrics and a summary go to `results_quickstart/`.
 
 [`doc/RUNBOOK.md`](doc/RUNBOOK.md) lists the commands for every experiment, step by step: screening, the TIMPANI benchmark, ablations and the external baselines. [`doc/RESULTS.md`](doc/RESULTS.md) maps each `results_*/` directory to the figure or table it produces, and the plotting and analysis scripts are in `notebook/`.
 
-The experiments added during review (scaffold and compound-disjoint splits, pool-matched controls, and all 36 eligible RepoRT datasets) are on the [`reproduce`](https://github.com/josiehong/TIMPANI/tree/reproduce) branch.
+This `reproduce` branch adds the experiments from the paper's revision: scaffold and
+compound-disjoint splits, pool-matched controls, and all 36 eligible RepoRT datasets. Their commands
+are in section 7 of the runbook, and `python notebook/revision_stats.py` writes the summary to
+`results_revision/analysis.md`. If you only want to run TIMPANI on your own data, use the
+[`main`](https://github.com/josiehong/TIMPANI) branch, which leaves out these extra options.
 
 ## Citation
 
