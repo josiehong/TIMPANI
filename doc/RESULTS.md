@@ -1,7 +1,6 @@
 # Results Directory Guide
 
-What each `results_*/` directory holds and which paper artifact it produces.
-Generated 2026-07-21.
+What each `results_*/` directory holds and which paper artifact it produces. Generated 2026-07-21.
 
 | directory | paper artifact | contents |
 |---|---|---|

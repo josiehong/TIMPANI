@@ -2,13 +2,7 @@
 
 **Target-Informed Pretraining for Retention-Time Prediction across Chromatographic Conditions**
 
-TIMPANI predicts liquid-chromatography (LC) retention times (RT) for a chromatographic condition
-that has only ~100–300 labeled compounds, which is the usual case. It meta-learns an initialization
-over a pool of upstream conditions. The target's own training data anchors this pre-training and
-re-weights the source tasks by gradient alignment, so the pool leans toward the conditions most
-relevant to the target. The prediction head is then fine-tuned with the encoder frozen. TIMPANI
-works with any backbone and needs no per-dataset chromatographic metadata: the RP/HILIC mode label
-only selects the source pool.
+TIMPANI predicts liquid-chromatography (LC) retention times (RT) for a chromatographic condition that has only ~100–300 labeled compounds, which is the usual case. It meta-learns an initialization over a pool of upstream conditions. The target's own training data anchors this pre-training and re-weights the source tasks by gradient alignment, so the pool leans toward the conditions most relevant to the target. The prediction head is then fine-tuned with the encoder frozen. TIMPANI works with any backbone and needs no per-dataset chromatographic metadata: the RP/HILIC mode label only selects the source pool.
 
 ## Repository structure
 
@@ -26,8 +20,7 @@ doc/                  RUNBOOK.md (experiment commands) and RESULTS.md (outputs p
 
 ## Installation
 
-TIMPANI requires Python ≥ 3.9, PyTorch, [RDKit](https://www.rdkit.org/), and
-[DGL](https://www.dgl.ai/). RDKit and DGL have platform-specific installs, so we recommend conda:
+TIMPANI requires Python ≥ 3.9, PyTorch, [RDKit](https://www.rdkit.org/), and [DGL](https://www.dgl.ai/). RDKit and DGL have platform-specific installs, so we recommend conda:
 
 ```bash
 conda create -n timp python=3.10
@@ -63,19 +56,13 @@ python scripts/run_timp.py -t report0183 --device 0 --backbone gin --strategy ti
     --pool_exclusion results_screen/pool_exclusion_mode.json --results_dir results_quickstart
 ```
 
-The first command prints the fold-0 MAE and R2. The second writes per-fold metrics and a summary
-to `results_quickstart/`.
+The first command prints the fold-0 MAE and R2. The second writes per-fold metrics and a summary to `results_quickstart/`.
 
 ## Usage
 
-[`doc/RUNBOOK.md`](doc/RUNBOOK.md) lists the commands for every experiment, step by step: screening,
-the TIMPANI benchmark, ablations and the external baselines. [`doc/RESULTS.md`](doc/RESULTS.md) maps
-each `results_*/` directory to the figure or table it produces, and the plotting and analysis
-scripts are in `notebook/`.
+[`doc/RUNBOOK.md`](doc/RUNBOOK.md) lists the commands for every experiment, step by step: screening, the TIMPANI benchmark, ablations and the external baselines. [`doc/RESULTS.md`](doc/RESULTS.md) maps each `results_*/` directory to the figure or table it produces, and the plotting and analysis scripts are in `notebook/`.
 
-The experiments added during review (scaffold and compound-disjoint splits, pool-matched controls,
-and all 36 eligible RepoRT datasets) are on the
-[`reproduce`](https://github.com/josiehong/TIMPANI/tree/reproduce) branch.
+The experiments added during review (scaffold and compound-disjoint splits, pool-matched controls, and all 36 eligible RepoRT datasets) are on the [`reproduce`](https://github.com/josiehong/TIMPANI/tree/reproduce) branch.
 
 ## Citation
 
