@@ -1,4 +1,11 @@
-# TIMPANI
+<p align="center">
+  <a href="https://github.com/josiehong/TIMPANI">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/josiehong/TIMPANI/main/img/timpani-logo-dark@2x.png">
+      <img src="https://raw.githubusercontent.com/josiehong/TIMPANI/main/img/timpani-logo-light@2x.png" alt="TIMPANI" width="480">
+    </picture>
+  </a>
+</p>
 
 **Target-Informed Pretraining for Retention-Time Prediction across Chromatographic Conditions**
 
