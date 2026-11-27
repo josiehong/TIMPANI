@@ -1,10 +1,6 @@
 # Experiment runbook
 
-Commands for every experiment in the paper, including the revision experiments in section 7.
-Run them from the repository root in the `timp` conda environment (see the README for
-installation). The backbone settings are fixed in code: `GNN_ARCH` in `scripts/run_timp.py` for
-GIN and `scripts/config_timp.yaml` for Graphormer-RT. All runs use the Huber loss (δ = 1),
-deduplication and per-task RT normalization. GPU ids are always passed explicitly.
+Commands for every experiment in the paper, including the revision experiments in section 7. Run them from the repository root in the `timp` conda environment (see the README for installation). The backbone settings are fixed in code: `GNN_ARCH` in `scripts/run_timp.py` for GIN and `scripts/config_timp.yaml` for Graphormer-RT. All runs use the Huber loss (δ = 1), deduplication and per-task RT normalization. GPU ids are always passed explicitly.
 
 ## 0. Environment
 ```bash
@@ -56,9 +52,7 @@ bash baselines/run_all_baselines.sh   # all four, 5-fold CV, seed 42 -> baseline
 Each method uses its authors' published training configuration on the same folds. The three non-metadata methods diverge on most low-data folds (catastrophic R²); Graphormer-RT is the only stable external baseline and the primary comparison point.
 
 ## 7. Revision experiments: controls and stricter splits
-One driver runs every experiment added in revision. Each experiment takes a GPU id and
-optional targets (default: the ten TL-difficult ones) and writes `results_revision/<experiment>/`.
-A rerun skips targets whose result CSV is already complete. Logs go to `results_revision/<experiment>/logs/`.
+One driver runs every experiment added in revision. Each experiment takes a GPU id and optional targets (default: the ten TL-difficult ones) and writes `results_revision/<experiment>/`. A rerun skips targets whose result CSV is already complete. Logs go to `results_revision/<experiment>/logs/`.
 ```bash
 bash scripts/run_revision.sh pool-files                 # exclusion files (CPU, first)
 bash scripts/run_revision.sh all-targets 0              # TIMPANI on the other eligible datasets
@@ -73,8 +67,7 @@ bash scripts/run_revision.sh metadata 0                 # Graphormer-RT: permute
 python notebook/analyze_overlap.py                      # compound overlap with the pool (CPU)
 python notebook/revision_stats.py                       # -> results_revision/analysis.md
 ```
-Split an experiment across GPUs by giving each call a disjoint target list. The fresh
-partitions use `SEED=43` and `SEED=44`; `compound-disjoint` takes `SEED` the same way.
+Split an experiment across GPUs by giving each call a disjoint target list. The fresh partitions use `SEED=43` and `SEED=44`; `compound-disjoint` takes `SEED` the same way.
 
 ## Conventions
 - Seed 42 (`-s 42`), 5-fold CV, per-task RT normalization, deduplication on.
