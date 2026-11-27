@@ -319,7 +319,7 @@ def stage2_smoke(target_id, cfg, args, device, meta_ckpt):
 
     chrom_float, chrom_int = get_chrom_features(target_id, cfg["repo_rt_root"])
 
-    train_idx, test_idx = kfold_split(canon_smiles, 0, n_splits=max(2, args.n_folds), seed=42)
+    train_idx, test_idx = kfold_split(canon_smiles, 0, n_splits=max(2, args.n_folds), seed=args.seed)
     rt_mean, rt_std = normalize_rt(canon_rt[train_idx])
     val_n = max(1, int(len(train_idx) * cfg.get("val_ratio", 0.1)))
     perm = torch.randperm(len(train_idx)).numpy()
@@ -456,7 +456,7 @@ def stage2_full(target_id, cfg, args, device, meta_ckpt):
     os.makedirs(args.results_dir, exist_ok=True)
     n_splits = max(2, args.n_folds)
     for fold in range(args.n_folds):
-        train_idx, test_idx = kfold_split(canon_smiles, fold, n_splits=n_splits, seed=42)
+        train_idx, test_idx = kfold_split(canon_smiles, fold, n_splits=n_splits, seed=args.seed)
         rt_mean, rt_std = normalize_rt(canon_rt[train_idx])
         val_n = max(1, int(len(train_idx) * cfg.get("val_ratio", 0.1)))
         torch.manual_seed(args.seed + fold)
@@ -572,7 +572,7 @@ def run_aligned(target_id, modes, exclude_ids, cfg, args, device):
     n_splits = max(2, args.n_folds)
 
     for fold in range(args.n_folds):
-        train_idx, test_idx = kfold_split(canon_smiles, fold, n_splits=n_splits, seed=42)
+        train_idx, test_idx = kfold_split(canon_smiles, fold, n_splits=n_splits, seed=args.seed)
         if args.subsample_n and args.subsample_n < len(train_idx):
             # data-efficiency: keep only n train compounds (deterministic). Test fold is untouched,
             # so the reduced budget hits BOTH the Stage-1 target reference and Stage-2 fine-tune.

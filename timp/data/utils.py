@@ -166,7 +166,6 @@ def kfold_split(n_or_smiles, cv_id, n_splits=5, seed=42):
     train_idx : np.ndarray
     test_idx  : np.ndarray
     """
-    import os
     # Env override so all baselines can be run at a chosen fold seed without
     # editing each run.py, e.g. FOLD_SEED=42 to pair with the TSTL runs.
     seed = int(os.environ.get("FOLD_SEED", seed))
@@ -212,7 +211,7 @@ def normalize_rt(train_labels):
 
 
 if __name__ == "__main__":
-    import argparse, os
+    import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", default="report0184")
     parser.add_argument("--n_folds", type=int, default=5)
