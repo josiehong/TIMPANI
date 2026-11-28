@@ -85,7 +85,7 @@ The experiments added during review (scaffold and compound-disjoint splits, pool
 ## Citation
 
 ```
-@article{Hong2026timpani,
+@article{hong2026timpani,
   author  = {Hong, Yuhui and Tang, Haixu},
   title   = {{TIMPANI}: Target-Informed Pretraining for Retention-Time Prediction across Chromatographic Conditions},
   journal = {bioRxiv},
