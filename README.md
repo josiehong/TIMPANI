@@ -78,7 +78,7 @@ This `reproduce` branch adds the experiments from the paper's revision: scaffold
 ## Citation
 
 ```
-@article{Hong2026timpani,
+@article{hong2026timpani,
   author  = {Hong, Yuhui and Tang, Haixu},
   title   = {{TIMPANI}: Target-Informed Pretraining for Retention-Time Prediction across Chromatographic Conditions},
   journal = {bioRxiv},
