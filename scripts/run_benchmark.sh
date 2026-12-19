@@ -1,8 +1,8 @@
 #!/bin/bash
 # Benchmark: TIMPANI on the 14 targets (ten TL-difficult, four TL-easy) with the matched per-mode
 # pool (results_screen/pool_exclusion_mode.json), shared by both backbones. SC and TL for GIN come
-# from the screen; the Graphormer-RT baselines from baselines/run_all_baselines.sh.
-#   bash scripts/run_timp_benchmark.sh gin 0 1 2   # backbone (gin|grt), then GPUs (default 0 1 2)
+# from the screen; the Graphormer-RT baselines from baselines/run_baselines.sh.
+#   bash scripts/run_benchmark.sh gin 0 1 2   # backbone (gin|grt), then GPUs (default 0 1 2)
 # Results: results_timp_benchmark_<backbone>/timp_<backbone>_<t>.csv and summary.csv.
 BACKBONE=gin
 if [[ "${1:-}" == "gin" || "${1:-}" == "grt" ]]; then BACKBONE="$1"; shift; fi

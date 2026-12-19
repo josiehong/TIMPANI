@@ -3,7 +3,7 @@
 # (= TIMPANI) on the ten TL-difficult targets, seeds 42-44, GIN. Complete results are skipped.
 #   bash scripts/run_ablation.sh [gpu]
 # Results: results_gin_batch/{pool,anchor,align}_s<seed>_<t>.csv; analyze with
-# notebook/analyze_ablation10.py.
+# notebook/analyze_ablation.py.
 set -uo pipefail
 GPU="${1:-0}"
 OUT=results_gin_batch

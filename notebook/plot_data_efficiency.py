@@ -9,7 +9,7 @@ largest point is the full fold (labelled 92).
 
 Input : results_dataeff/summary.csv  (rows sc_n{N}/tl_n{N}/tp_n{N}_report0183)
 Output: doc/figures/performance_sample_{r2,medae}.pdf  (two subfigures of fig:data_efficiency)
-Run   : python notebook/plot_dataeff.py   (from repo root)
+Run   : python notebook/plot_data_efficiency.py   (from repo root)
 """
 import os, csv, warnings
 warnings.filterwarnings("ignore")

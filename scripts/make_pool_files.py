@@ -59,7 +59,7 @@ def per_target(targets, cfg, base):
 
 def nearest(targets, cfg, base):
     """Files that keep only the k condition-nearest pool datasets of each target."""
-    from analyze_pairwise_diag import condition_distances
+    from plot_pairwise_transfer import condition_distances
 
     root, benchmark = cfg["repo_rt_root"], _benchmark(cfg)
     ids = all_report_ids(root)

@@ -9,7 +9,7 @@ conventional single-source TL leans on.
 
 Input : data/RepoRT/processed_data/<id>/<id>_rtdata_canonical_success.tsv  (per study)
 Output: doc/figures/repo_dist.pdf (+ .png preview)
-Run   : python notebook/plot_repo_dist.py   (from repo root)
+Run   : python notebook/plot_dataset_sizes.py   (from repo root)
 """
 import os, glob, warnings
 warnings.filterwarnings("ignore")

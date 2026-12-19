@@ -2,9 +2,9 @@
 """Metadata removal (Table 3): Graphormer-RT + TL with the target's metadata present vs. removed
 (every condition field set to its missing-field default), against metadata-free GIN + TIMPANI.
 
-Needs baselines/results/stienstra2025{,_field100}_<t>.csv (run_all_baselines.sh,
+Needs baselines/results/stienstra2025{,_field100}_<t>.csv (run_baselines.sh,
 run_experiments.sh metadata) and results_timp_benchmark_gin/. Run from the repository root:
-    python notebook/analyze_degrade.py
+    python notebook/analyze_metadata_removal.py
 """
 import os
 

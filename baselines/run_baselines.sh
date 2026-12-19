@@ -1,7 +1,7 @@
 #!/bin/bash
 # External baselines (DNNpwa, MDC-ANN, MDL-TL, Graphormer-RT) on the ten TL-difficult targets.
 # Run from the repository root:
-#   bash baselines/run_all_baselines.sh
+#   bash baselines/run_baselines.sh
 #
 # Options (environment variables):
 #   DEVICE_JU, DEVICE_WANG, DEVICE_LI, DEVICE_STIENSTRA   GPU per method (default: 0)

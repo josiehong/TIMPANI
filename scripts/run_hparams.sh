@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Meta-training hyperparameter sensitivity (appendix) on report0183, GIN: one factor at a time
 # from the benchmark setting (meta_steps 4000, align both, k 16).
-#   bash scripts/ablation_0183.sh [gpu0] [gpu1]
+#   bash scripts/run_hparams.sh [gpu0] [gpu1]
 # Results: results_ablation_0183/summary.csv.
 set -o pipefail
 cd "$(dirname "$0")/.."
 G0="${1:-0}"; G1="${2:-$G0}"
-LOG=baselines/logs/ablation_0183.log
+LOG=baselines/logs/run_hparams.log
 OUT=results_ablation_0183
 mkdir -p "$OUT"
 EXCL=results_screen/pool_exclusion_mode.json
@@ -36,8 +36,8 @@ q1() {
   run_one k8        4000 both  8 "$G1"
 }
 
-echo "[$(date +%F_%T)] ablation_0183 start (9 configs: meta_steps x align x k)" >>"$LOG"
+echo "[$(date +%F_%T)] run_hparams start (9 configs: meta_steps x align x k)" >>"$LOG"
 q0 &
 q1 &
 wait
-echo "[$(date +%F_%T)] ablation_0183 done -> $OUT/summary.csv" >>"$LOG"
+echo "[$(date +%F_%T)] run_hparams done -> $OUT/summary.csv" >>"$LOG"

@@ -12,7 +12,7 @@ Reimplementations of four published retention-time (RT) prediction methods, used
 ## Run
 
 ```bash
-bash baselines/run_all_baselines.sh   # all four, 5-fold CV, seed 42 -> baselines/results/summary.csv
+bash baselines/run_baselines.sh   # all four, 5-fold CV, seed 42 -> baselines/results/summary.csv
 ```
 
 Per-method commands are listed below. On the low-data TL-difficult folds, DNNpwa, MDC-ANN, and MDL-TL frequently diverge (catastrophic R²); Graphormer-RT is the only consistently stable external baseline and the primary comparison point (see the paper, §5.2 and Appendix B.3).

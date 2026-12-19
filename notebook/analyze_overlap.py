@@ -21,7 +21,7 @@ from rdkit.Chem import AllChem
 sys.path.insert(0, "scripts")
 from compute_pool_exclusion import (CONFIG, MIN_MOLS, all_report_ids,  # noqa: E402
                                     dataset_mode, load_dataset_rt)
-from experiment_stats import T10  # noqa: E402
+from analyze_experiments import T10  # noqa: E402
 
 RDLogger.DisableLog("rdApp.*")
 BASE = "results_screen/pool_exclusion_mode.json"

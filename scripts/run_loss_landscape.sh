@@ -1,7 +1,7 @@
 #!/bin/bash
 # Loss landscapes (lower-loss basin figure and appendix): seed-42 GIN TIMPANI checkpoints for
 # the landscape targets, then the figures. A target whose checkpoint exists is skipped.
-#   bash scripts/run_landscape_ckpt.sh [gpu]
+#   bash scripts/run_loss_landscape.sh [gpu]
 set -uo pipefail
 GPU="${1:-0}"
 LOG=baselines/logs

@@ -3,7 +3,7 @@
 
 Run from the repository root; prints markdown and writes results_experiments/analysis.md:
 
-    python notebook/experiment_stats.py
+    python notebook/analyze_experiments.py
 
 The target dataset is the unit of inference: each target contributes its mean
 over CV folds, and p is a paired Wilcoxon test on those means. Sections whose
@@ -173,7 +173,7 @@ def target_features(targets):
     cache = f"{REV}/cond_distance.csv"
     if not os.path.exists(cache):               # needs the RepoRT metadata
         sys.path.insert(0, "notebook")
-        from plot_motivation_robust import condition_distance
+        from plot_motivation import condition_distance
         screened = [os.path.basename(p)[len("tl_gin_report"):-4]
                     for p in glob.glob(f"{SCREEN}/tl_gin_report*.csv")]
         dist = condition_distance(sorted(screened))

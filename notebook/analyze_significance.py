@@ -13,7 +13,7 @@ GIN:  TL  = results_screen_rerun/tl_gin_<t>.csv ; TIMPANI = results_timp_benchma
 GRT:  TL  = baselines/results/stienstra2025_<t>.csv ;
       TIMPANI = results_timp_benchmark_grt/timp_grt_<t>.csv
 Seed 43: results_experiments/fold_seed/{tl,timp}_fs43_<t>.csv (run_experiments.sh fold-seed)
-Run:  python notebook/significance_tests.py   (from repo root)
+Run:  python notebook/analyze_significance.py   (from repo root)
 """
 import os, warnings
 warnings.filterwarnings("ignore")

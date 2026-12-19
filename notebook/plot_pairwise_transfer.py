@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Analyze the PAIRWISE transfer diagnostic (scripts/run_pairwise_diag.sh output).
+"""Analyze the PAIRWISE transfer diagnostic (scripts/run_pairwise_transfer.sh output).
 
 For every (source -> target) single-source-TL pair we have the fine-tuned transfer R^2.
 We regress that transfer quality on two source->target pair properties:
@@ -16,7 +16,7 @@ objection and multiplies the sample size (pairs, not targets).
 Inputs : results_pairwise_diag/diag_<source>_<target>.csv (per-fold), RepoRT metadata + TSVs.
 Output : doc/figures/pairwise_diag_{condition,molecular}.pdf (+ .png); prints stats table.
          Per-dataset fingerprints cached to results_pairwise_diag/_fp_cache.npz.
-Run    : python notebook/analyze_pairwise_diag.py     (from repo root)
+Run    : python notebook/plot_pairwise_transfer.py     (from repo root)
 """
 import os, sys, glob, warnings
 warnings.filterwarnings("ignore")
@@ -33,7 +33,7 @@ plt.rcParams.update({
 })
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # repo root
 sys.path.insert(0, "scripts")
-from compare_condition_metadata import key_condition
+from compare_exclusion_rules import key_condition
 from compute_pool_exclusion import dataset_mode
 from rdkit import Chem, DataStructs
 from rdkit.Chem import AllChem
@@ -156,7 +156,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     pairs = load_pairs()
     if pairs.empty:
-        raise SystemExit(f"[pairwise] no results in {RES}/ -- run scripts/run_pairwise_diag.sh first")
+        raise SystemExit(f"[pairwise] no results in {RES}/ -- run scripts/run_pairwise_transfer.sh first")
     ids = sorted(set(pairs.source) | set(pairs.target))
     dist = condition_distances(ids)
     fps = fingerprints(ids)

@@ -14,7 +14,7 @@ overlap-free condition distance, so panel (b) is defined for every dataset (incl
 Inputs : results_screen_rerun/summary.csv (SC/TL), data/processed_graph/smrt.csv, RepoRT metadata+TSVs.
 Output : doc/figures/motiv_{sc_vs_tl,condition,molecular}.pdf (+ .png).
          Molecular coverage is cached to results_screen_rerun/coverage.csv (slow to recompute).
-Run    : python notebook/plot_motivation_robust.py   (from repo root)
+Run    : python notebook/plot_motivation.py   (from repo root)
 """
 import os, sys, csv, glob, warnings
 warnings.filterwarnings("ignore")
@@ -35,7 +35,7 @@ from rdkit.Chem import AllChem
 from rdkit import RDLogger; RDLogger.DisableLog("rdApp.*")
 
 sys.path.insert(0, "scripts")
-from compare_condition_metadata import key_condition
+from compare_exclusion_rules import key_condition
 from compute_pool_exclusion import dataset_mode
 
 SCREEN = "results_screen_rerun"

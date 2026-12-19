@@ -16,8 +16,8 @@ TIMPANI predicts liquid-chromatography (LC) retention times (RT) for a chromatog
 ```
 timp/                 Core package: model backbones (GIN, Graphormer-RT, chromatographic encoder),
                       trainers, and training protocols.
-scripts/              Run drivers and shell pipelines (run_timp.py, run_screen.sh, ...).
-notebook/             Figure and analysis scripts (plot_*.py, analyze_*.py, significance_tests.py).
+scripts/              run_timp.py, the experiment drivers (run_*.sh) and data preparation.
+notebook/             Figure (plot_*.py) and table (analyze_*.py) scripts.
 baselines/            Four external RT baselines (ju2021, wang2023, li2025, stienstra2025).
 data/                 RepoRT + METLIN-SMRT (populated by scripts/get_data.sh).
 results_*/            Experiment outputs; see doc/RESULTS.md for what each directory produces.

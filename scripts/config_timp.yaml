@@ -41,7 +41,7 @@ results_dir: "baselines/results"
 # target's SAME-CONDITION replicates (RepoRT metadata: same column/gradient/eluent), via
 # --pool_exclusion results_screen/pool_exclusion_mode.json. Different-condition datasets with
 # correlated RT are legitimate transfer and stay in. See
-# scripts/compare_condition_metadata.py.
+# scripts/compare_exclusion_rules.py.
 # TL-difficult (12): 0027 0183 0185 | 0262 0263 0264 0382 0401 0402 0420 0432 0435
 # TL-easy (4): 0327 0390 0391 0397 (all RP) — the only easy datasets mutually distinct AND distinct
 #   from the difficult set (overlap<0.5 or |RT corr|<0.7); the rest of RepoRT's easy RP datasets

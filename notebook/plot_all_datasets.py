@@ -2,7 +2,7 @@
 with the y = x diagonal and the TL R2 = 0.8 TL-difficult threshold.
 
 Writes doc/figures/all36_scatter.pdf (+ .png) and results_experiments/all36_per_dataset.csv.
-Run from anywhere:  python notebook/plot_all36_scatter.py
+Run from anywhere:  python notebook/plot_all_datasets.py
 """
 import glob
 import os
@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from experiment_stats import MERGED, SCREEN, T10, dataset_modes, folds
+from analyze_experiments import MERGED, SCREEN, T10, dataset_modes, folds
 
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # repo root
 OUT = "doc/figures"

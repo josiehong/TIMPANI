@@ -2,9 +2,9 @@
 # Pairwise transfer diagnostic (motivation figure, bottom row): single-source TL from each RepoRT
 # source dataset to each of the ten TL-difficult targets. One pre-trained init per source is reused
 # across targets, so shard by source across GPUs.
-#   bash scripts/run_pairwise_diag.sh <gpu> [source ...]      # default: every dataset as a source
+#   bash scripts/run_pairwise_transfer.sh <gpu> [source ...]      # default: every dataset as a source
 # Results: results_pairwise_diag/diag_<source>_<target>.csv; analyze with
-# notebook/analyze_pairwise_diag.py. Complete pairs are skipped.
+# notebook/plot_pairwise_transfer.py. Complete pairs are skipped.
 set -uo pipefail
 REPO="${TIMPANI_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$REPO"

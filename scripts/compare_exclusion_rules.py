@@ -12,7 +12,7 @@ For every target we list the pool datasets it shares compounds with, and show wh
 AGREE (true replicate: same condition + correlated RT) vs DISAGREE (correlated RT but a genuinely
 different condition — the datasets the RT rule over-excludes and the metadata rule would keep).
 
-Run from repo root:  python scripts/compare_condition_metadata.py
+Run from repo root:  python scripts/compare_exclusion_rules.py
 """
 import os
 import sys

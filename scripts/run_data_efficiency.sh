@@ -2,8 +2,8 @@
 # Data efficiency (figure "The Advantage Emerges as Target Data Grow"): SC, TL (SMRT) and TIMPANI
 # on report0183 with the training fold capped at 40, 60, 80 and all 92 compounds (--subsample_n;
 # the test fold is untouched).
-#   bash scripts/run_dataeff.sh [gpu0] [gpu1]
-# Results: results_dataeff/summary.csv; plot with notebook/plot_dataeff.py.
+#   bash scripts/run_data_efficiency.sh [gpu0] [gpu1]
+# Results: results_dataeff/summary.csv; plot with notebook/plot_data_efficiency.py.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 G0="${1:-0}"; G1="${2:-$G0}"
