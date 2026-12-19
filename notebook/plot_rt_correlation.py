@@ -53,8 +53,7 @@ def _canon(smi):
 
 
 def load_dataset_rt(dataset_id, root):
-    """{canonical-2D SMILES: mean RT} for one RepoRT dataset's isomeric-success TSV.
-    Inlined from the former notebook/plot_gin_regression.py."""
+    """{canonical-2D SMILES: mean RT} for one RepoRT dataset's isomeric-success TSV."""
     numeric = dataset_id.replace("report", "")
     files = glob.glob(os.path.join(root, "*", f"{numeric}_rtdata_isomeric_success.tsv"))
     if not files:

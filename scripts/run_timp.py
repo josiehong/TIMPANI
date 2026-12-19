@@ -59,9 +59,7 @@ from timp.data.evaluate import compute_metrics, save_fold_result, save_summary
 from timp.models.chrom_encoder import (
     TOTAL_FLOAT_DIM,
     TOTAL_INT_DIM,
-    extract_chrom_features,
     get_chrom_features,
-    load_dataset_metadata,
 )
 from timp.models.graphormer_features import smiles_to_graph_data
 from timp.models.graphormer import Graphormer

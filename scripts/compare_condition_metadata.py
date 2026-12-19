@@ -17,7 +17,6 @@ Run from repo root:  python scripts/compare_condition_metadata.py
 import os
 import sys
 import glob
-import json
 
 import numpy as np
 import yaml
@@ -125,7 +124,7 @@ def main():
                 disagree_rtonly += 1
             elif sc and not rt_flag:
                 disagree_condonly += 1
-    print(f"\n=== SUMMARY over overlapping pairs ===")
+    print("\n=== SUMMARY over overlapping pairs ===")
     print(f"  RT-flag AND same-condition (true replicate; both agree exclude): {agree_excl}")
     print(f"  RT-flag but DIFFERENT condition (RT-rule over-excludes; GRT could keep): {disagree_rtonly}")
     print(f"  same-condition but NOT RT-flagged (RT-rule misses; rare):        {disagree_condonly}")

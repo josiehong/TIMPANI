@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 import json
 from rdkit import Chem, RDConfig, rdBase
-from rdkit.Chem import AllChem, ChemicalFeatures
+from rdkit.Chem import ChemicalFeatures
 
 # Disable RDKit logging
 rdBase.DisableLog("rdApp.*")
