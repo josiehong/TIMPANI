@@ -4,9 +4,9 @@
 #   bash scripts/run_revision.sh <experiment> [gpu] [target ...]
 #   bash scripts/run_revision.sh                 # = camera-ready on GPU 0
 #
-# Targets default to the ten TL-difficult ones (all-targets: every eligible target
-# outside the paper's benchmark). Results go to results_revision/<experiment>/, and
-# a target whose result CSV is complete is skipped, and a partial one is deleted and rerun.
+# Targets default to the ten TL-difficult ones (all-targets: every eligible target outside
+# the benchmark). Results go to results_revision/<experiment>/; complete results are skipped,
+# partial ones deleted and rerun.
 #
 #   pool-files         exclusion files for new targets and nearest sources (CPU, run first)
 #   all-targets        TIMPANI on the remaining eligible RepoRT datasets
@@ -16,14 +16,11 @@
 #   no-meta            TIMPANI without the meta-learning inner loop
 #   pooled-erm         pre-training on the pool plus the target's training fold
 #   compound-disjoint  TIMPANI with test-fold molecules removed from the pool (SEED, default 42)
-#   scaffold           Bemis-Murcko scaffold split for each seed in SEEDS (default "43 44")
-#                      and each arm in ARMS (default "tl timp"; also: scratch pooltl).
-#                      Seed 42 keeps the original labels, other seeds get a _fs<seed> suffix.
+#   scaffold           scaffold split for each seed in SEEDS (default "43 44") and arm in ARMS
+#                      (default "tl timp"; also scratch, pooltl); seeds other than 42 add _fs<seed>
 #   metadata           Graphormer-RT with permuted metadata, and without fine-tuning
-#   metadata-noft-permuted
-#                      only the permuted-metadata run without fine-tuning
-#   camera-ready       (default) the runs still missing for the camera-ready version:
-#                      scaffold seeds 43 and 44 (TL, TIMPANI) and metadata-noft-permuted
+#   metadata-noft-permuted   only the permuted-metadata run without fine-tuning
+#   camera-ready       (default) scaffold seeds 43, 44 (TL, TIMPANI) and metadata-noft-permuted
 set -uo pipefail
 EXP="${1:-camera-ready}"
 GPU="${2:-0}"
@@ -48,9 +45,7 @@ TIMP="--strategy timpani --align both --align_meta_batch 4 --meta_steps 4000
       --k_support 16 --k_query 16 --max_per_ds 100 --finetune_freeze_encoder"
 
 complete() { [ -f "$1" ] && [ "$(wc -l < "$1")" -ge 6 ]; }   # header + 5 folds
-# done_or_reset <csv>: true if complete; otherwise delete a partial file from a crashed
-# run, because results are appended and its folds would otherwise be counted twice
-done_or_reset() {
+done_or_reset() {                     # results are appended: clear a crashed run's partial file
   if complete "$1"; then return 0; fi
   if [ -f "$1" ]; then echo "removing incomplete $1"; rm -f "$1"; fi
   return 1
@@ -95,15 +90,10 @@ scaffold_seed() {
   if [ "$seed" != 42 ]; then sfx="_fs$seed"; base="$OUT/ckpt_s$seed"; fi
   for arm in "$@"; do
     case "$arm" in
-      scratch)
+      scratch|tl)
         CKPT="$base"; use_smrt_ckpt
         for t in $TARGETS; do
-          run "scratch_scaf$sfx" "$t" "$seed" --split scaffold --strategy scratch $SMRT_TL
-        done ;;
-      tl)
-        CKPT="$base"; use_smrt_ckpt
-        for t in $TARGETS; do
-          run "tl_scaf$sfx" "$t" "$seed" --split scaffold --strategy tl $SMRT_TL
+          run "${arm}_scaf$sfx" "$t" "$seed" --split scaffold --strategy "$arm" $SMRT_TL
         done ;;
       timp)
         CKPT="$base"
