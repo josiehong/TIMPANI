@@ -167,8 +167,7 @@ def target_features(targets):
     """TL R², dataset size, mode and condition distance to METLIN-SMRT per target."""
     feat = pd.DataFrame(index=targets)
     feat["tl"] = [folds("TL", t).R2.mean() for t in targets]
-    modes = dataset_modes(targets)
-    feat["mode"] = [modes[t] for t in targets]
+    feat["mode"] = feat.index.map(dataset_modes(targets))
     sizes = pd.read_csv(f"{SCREEN}/tl_regression_features.csv").set_index("dataset")
     feat["size"] = sizes.dataset_size.reindex(targets)
     cache = f"{REV}/cond_distance.csv"

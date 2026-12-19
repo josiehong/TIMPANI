@@ -1,27 +1,22 @@
-"""Per-dataset TL vs. TIMPANI R2 on all 36 eligible RepoRT datasets (GIN, 5-fold CV, seed 42).
+"""TL vs. TIMPANI R2 on all 36 eligible RepoRT datasets (GIN, 5-fold CV, seed 42), colored by mode,
+with the y = x diagonal and the TL R2 = 0.8 TL-difficult threshold.
 
-One panel: TL R2 (x) vs. TIMPANI R2 (y), colored by chromatographic mode, with the y = x
-diagonal (above it: TIMPANI better) and the TL R2 = 0.8 threshold that defines TL-difficult.
-Writes doc/figures/all36_scatter.pdf (+ .png) and the per-dataset numbers behind it
-(incl. molecular overlap) to results_revision/all36_per_dataset.csv.
-
+Writes doc/figures/all36_scatter.pdf (+ .png) and results_revision/all36_per_dataset.csv.
 Run from anywhere:  python notebook/plot_all36_scatter.py
 """
 import glob
 import os
-import sys
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from revision_stats import MERGED, SCREEN, T10, dataset_modes, folds
+
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # repo root
 OUT = "doc/figures"
 RP_C, HILIC_C, THR = "cornflowerblue", "darkorange", 0.8
-T10 = ["report0027", "report0183", "report0185", "report0180", "report0262",
-       "report0263", "report0264", "report0382", "report0401", "report0420"]
-MERGED = {"report0184", "report0383"}          # near-duplicates collapsed into 0183 / 0382
 LABEL = {"report0027", "report0183", "report0402"}   # points named in the text
 
 plt.rcParams.update({   # shared figure style (matches Figs 1-5)
@@ -32,49 +27,22 @@ plt.rcParams.update({   # shared figure style (matches Figs 1-5)
 })
 
 
-def folds(path):
-    if not os.path.exists(path):
-        return None
-    df = pd.read_csv(path)
-    return None if len(df) < 5 else df.set_index("fold")
-
-
-def dataset_modes(targets):
-    """RP or HILIC for each target, from its RepoRT info.tsv (method.type)."""
-    import yaml
-    sys.path.insert(0, "scripts")
-    from compute_pool_exclusion import CONFIG, dataset_mode
-    root = yaml.safe_load(open(CONFIG))["repo_rt_root"]
-    modes = {t: dataset_mode(t, root) for t in targets}
-    bad = {t: m for t, m in modes.items() if m not in ("RP", "HILIC")}
-    if bad:
-        raise SystemExit(f"no RP/HILIC mode for {bad}: download RepoRT first "
-                         f"(bash scripts/get_data.sh)")
-    return modes
-
-
-def timp(t):
-    a = folds(f"results_timp_benchmark_gin/timp_gin_{t}.csv")
-    return a if a is not None else folds(f"results_revision/all_targets/timp_gin_{t}.csv")
-
-
 def load():
+    targets = [t for t in (os.path.basename(p)[7:-4]
+                           for p in sorted(glob.glob(f"{SCREEN}/tl_gin_report*.csv")))
+               if t not in MERGED]
+    modes = dataset_modes(targets)
     ov = pd.read_csv("results_revision/overlap.csv").set_index("target")["identical_frac"]
     rows = []
-    paths = sorted(glob.glob("results_screen_rerun/tl_gin_report*.csv"))
-    modes = dataset_modes([os.path.basename(p)[7:-4] for p in paths])
-    for p in paths:
-        t = os.path.basename(p)[7:-4]
-        if t in MERGED:
-            continue
-        a, b = folds(p), timp(t)
+    for t in targets:
+        a, b = folds("TL", t), folds("TIMPANI", t)
         if a is None or b is None:
             continue
         j = a.index.intersection(b.index)
         rows.append(dict(target=t, mode=modes[t], tl_difficult=t in T10,
                          tl_r2=a.loc[j, "R2"].mean(), timpani_r2=b.loc[j, "R2"].mean(),
                          tl_medae=a.loc[j, "MedAE"].mean(), timpani_medae=b.loc[j, "MedAE"].mean(),
-                         overlap_pct=100 * ov[t] if t in ov.index else float("nan")))
+                         overlap_pct=100 * ov.get(t, float("nan"))))
     df = pd.DataFrame(rows)
     df["delta_r2"] = df.timpani_r2 - df.tl_r2
     assert len(df) == 36, len(df)
