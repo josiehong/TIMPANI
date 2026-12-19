@@ -138,7 +138,7 @@ def run_target(T):
     if T == "report0183":                             # main-text figure keeps its original names
         _panel(X, Yg, Ztl, vmax, "loss_landscape_tl")
         _panel(X, Yg, Zmp, vmax, "loss_landscape_timpani")
-        _pair(X, Yg, Ztl, Zmp, vmax, "loss_landscape_report0183_pair")   # camera-ready 1x2 figure
+        _pair(X, Yg, Ztl, Zmp, vmax, "loss_landscape_report0183_pair")
     return (T, Ztl[c, c], Zmp[c, c])
 
 

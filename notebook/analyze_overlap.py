@@ -1,12 +1,7 @@
 #!/usr/bin/env python
-"""Compound overlap between each target and its TIMPANI pool.
-
-For each target: the fraction of its compounds that also occur in the pool under
-another LC condition, and the fraction that occur there or have a close analog
-(Morgan radius 2, 2048 bits, Tanimoto >= 0.7). The pool is rebuilt as run_timp.py
-builds it: same-mode datasets with >= 32 molecules, minus the benchmark targets
-and the target's exclusion file. The union of pool compounds is an upper bound on
-exposure, since a run caps each pool dataset at --max_per_ds molecules.
+"""Compound overlap between each target and its TIMPANI pool: the fraction of target compounds
+found in the pool, and found there or with an analog (Morgan r=2, 2048 bits, Tanimoto >= 0.7).
+The pool is rebuilt as in run_timp.py; its full union is an upper bound (runs cap --max_per_ds).
 
 Run from the repository root (needs the RepoRT data):
 
@@ -26,10 +21,9 @@ from rdkit.Chem import AllChem
 sys.path.insert(0, "scripts")
 from compute_pool_exclusion import (CONFIG, MIN_MOLS, all_report_ids,  # noqa: E402
                                     dataset_mode, load_dataset_rt)
+from revision_stats import T10  # noqa: E402
 
 RDLogger.DisableLog("rdApp.*")
-T10 = ["report0027", "report0183", "report0185", "report0180", "report0262",
-       "report0263", "report0264", "report0382", "report0401", "report0420"]
 BASE = "results_screen/pool_exclusion_mode.json"
 PER_TARGET = "results_revision/pool_files/per_target/{t}.json"
 _FP = {}
