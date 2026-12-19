@@ -508,7 +508,11 @@ def stage2_full(target_id, cfg, args, device, meta_ckpt, modes=None, exclude_ids
                 "ci": None,
                 "cf": None,
             }
-            meta_ckpt_fold = meta_ckpt.replace(".pt", f"_fold{fold}.pt")
+            # this init has seen the fold's training compounds, so it is only valid for
+            # the same split scheme and fold seed: both go in the name, or a rerun with
+            # another seed would reuse it and leak test compounds
+            meta_ckpt_fold = meta_ckpt.replace(
+                ".pt", f"_{args.split}_s{args.seed}_fold{fold}.pt")
             pretrain_tl(target_id, modes, exclude_ids, cfg, args, device, meta_ckpt_fold,
                         tasks=pool_tasks, extra_tasks=[target_task])
         val_n = max(1, int(len(train_idx) * cfg.get("val_ratio", 0.1)))
