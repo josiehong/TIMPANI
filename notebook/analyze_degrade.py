@@ -49,4 +49,4 @@ ax.set_xlabel("fraction of target metadata removed"); ax.set_ylabel("mean $R^2$"
 ax.legend(fontsize=7); ax.set_title("Metadata-degradation robustness",fontsize=9)
 os.makedirs(f"{ROOT}/doc/figures", exist_ok=True)
 fig.tight_layout(); fig.savefig(f"{ROOT}/doc/figures/degrade_curve.png",dpi=150)
-print(f"\nsaved figure -> doc/figures/degrade_curve.png")
+print("\nsaved figure -> doc/figures/degrade_curve.png")

@@ -1,22 +1,22 @@
 #!/usr/bin/env python
-"""Paired significance tests for the benchmark comparisons (review Major #2 / Q1).
+"""Paired significance tests for the benchmark comparisons.
 
 Pairs conventional-TL vs TIMPANI per-fold scores (matched seed 42, identical 5-fold splits) for
 each of the ten TL-difficult targets, then reports:
-  * per-dataset paired test across the 5 folds (Wilcoxon; t-test as a check) on R2 and MedAE,
+  * per-dataset paired test across the 5 folds (Wilcoxon) on R2 and MedAE,
   * a signed-rank test across the ten datasets on per-dataset mean R2/MedAE,
   * a bootstrap 95% CI on the aggregate mean delta-R2 (over all 50 fold pairs),
   * a count of datasets where TIMPANI is significantly better.
 
 GIN:  TL  = results_screen_rerun/tl_gin_<t>.csv ; TIMPANI = results_timp_benchmark_gin/timp_gin_<t>.csv
-GRT:  TL  = baselines/results/stienstra2025_<t>.csv (+ results_gonogo/tl_grt_<t>.csv) ;
+GRT:  TL  = baselines/results/stienstra2025_<t>.csv ;
       TIMPANI = results_timp_benchmark_grt/timp_grt_<t>.csv
 Run:  python notebook/significance_tests.py   (from repo root)
 """
-import os, glob, warnings
+import os, warnings
 warnings.filterwarnings("ignore")
 import numpy as np, pandas as pd
-from scipy.stats import wilcoxon, ttest_rel
+from scipy.stats import wilcoxon
 
 TARGETS = ["report0027", "report0183", "report0185",           # HILIC
            "report0180", "report0262", "report0263", "report0264", "report0382", "report0401", "report0420"]  # RP
@@ -31,13 +31,6 @@ def load_folds(path):
     return {int(r.fold): (float(r.R2), float(r.MedAE)) for r in df.itertuples()}
 
 
-def first_existing(*paths):
-    for p in paths:
-        if p and os.path.exists(p):
-            return p
-    return None
-
-
 def pair(backbone):
     """Yield (target, tl_dict, tp_dict) with folds aligned; skip targets missing either side."""
     for t in TARGETS:
@@ -45,8 +38,7 @@ def pair(backbone):
             tl = load_folds(f"results_screen_rerun/tl_gin_{t}.csv")
             tp = load_folds(f"results_timp_benchmark_gin/timp_gin_{t}.csv")
         else:
-            tl = load_folds(first_existing(f"baselines/results/stienstra2025_{t}.csv",
-                                           f"results_gonogo/tl_grt_{t}.csv"))
+            tl = load_folds(f"baselines/results/stienstra2025_{t}.csv")
             tp = load_folds(f"results_timp_benchmark_grt/timp_grt_{t}.csv")
         if tl is None or tp is None:
             print(f"  [skip {t}] missing {'TL' if tl is None else ''}{'TIMPANI' if tp is None else ''}")
