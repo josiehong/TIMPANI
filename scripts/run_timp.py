@@ -53,16 +53,8 @@ sys.path.insert(0, str(_ROOT))              # so `import timp` resolves even wit
 
 import yaml
 
-from timp.data.utils import (
-    canonicalize_and_dedup,
-    canonicalize_smiles,
-    cv_split,
-    determine_thr,
-    drop_molecules,
-    flat_smiles,
-    load_smiles_and_rt,
-    normalize_rt,
-)
+from timp.data.utils import (canonicalize_and_dedup, canonicalize_smiles, cv_split, determine_thr,
+                             drop_molecules, flat_smiles, load_smiles_and_rt, normalize_rt)
 from timp.data.evaluate import compute_metrics, save_fold_result, save_summary
 from timp.models.chrom_encoder import (
     TOTAL_FLOAT_DIM,
@@ -152,7 +144,7 @@ def build_tasks(modes, exclude_ids, repo_rt_root, min_mols, max_per_ds, max_task
         cf, ci = chrom_feats.get(did, (np.zeros(TOTAL_FLOAT_DIM, np.float32), np.zeros(TOTAL_INT_DIM, np.float32)))
         tasks.append({
             "id": did,
-            "smiles": canon,  # canonical SMILES per graph, for drop_molecules
+            "smiles": canon,                               # for drop_molecules
             "graphs": graphs,
             "labels": torch.tensor((rt - mean) / std, dtype=torch.float32),
             # metadata-free backbones (GIN): no condition -> z0=None in the trainer
@@ -421,37 +413,31 @@ def pretrain_tl(target_id, modes, exclude_ids, cfg, args, device, out_ckpt,
     multi-source pre-training over the target-agnostic RepoRT pool; ``--upstream single`` = one RepoRT
     source dataset (--source_ds; pairwise diagnostic). The SMRT/single init is target-independent, so
     it is pre-trained once and reused across targets (skipped if the checkpoint already exists).
-
-    ``tasks`` passes a prebuilt pool; ``extra_tasks`` (pooled ERM) are drawn instead of a pool task
-    with probability ``args.pool_target_prob`` at each step."""
+    ``tasks``: a prebuilt pool. ``extra_tasks`` (pooled ERM): drawn with p = --pool_target_prob."""
     if os.path.exists(out_ckpt):
         print(f"[tl] reusing existing pre-train init -> {out_ckpt}")
         return
-    if tasks is not None:
-        pass
-    elif args.upstream == "smrt":
-        tasks = [_load_smrt_task(cfg, args)]
-    elif args.upstream == "single":
-        assert args.source_ds, "--upstream single requires --source_ds"
-        assert args.source_ds != target_id, f"[tl] source == target ({target_id}); no valid transfer"
-        tasks = [_load_single_repo_task(args.source_ds, args)]
-    else:
-        tasks = _build_tl_pool(target_id, modes, exclude_ids, cfg, args)
-        if not tasks:
-            raise SystemExit("[tl] no usable pool tasks")
+    if tasks is None:
+        if args.upstream == "smrt":
+            tasks = [_load_smrt_task(cfg, args)]
+        elif args.upstream == "single":
+            assert args.source_ds, "--upstream single requires --source_ds"
+            assert args.source_ds != target_id, f"[tl] source == target ({target_id}); no valid transfer"
+            tasks = [_load_single_repo_task(args.source_ds, args)]
+        else:
+            tasks = _build_tl_pool(target_id, modes, exclude_ids, cfg, args)
+            if not tasks:
+                raise SystemExit("[tl] no usable pool tasks")
     model = _make_model(cfg, args).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=cfg.get("pretrain_lr", cfg.get("finetune_lr", 1e-4)))
     bs = args.k_support + args.k_query
     model.train()
     t0 = time.time()
-    p_extra = args.pool_target_prob if extra_tasks else 0.0
     if extra_tasks:
-        print(f"[tl] pooled ERM: target task drawn with probability {p_extra:.2f} per step")
+        print(f"[tl] pooled ERM: target task drawn with probability {args.pool_target_prob:.2f} per step")
     for step in range(args.meta_steps):
-        if extra_tasks and random.random() < p_extra:
-            task = random.choice(extra_tasks)
-        else:
-            task = random.choice(tasks)
+        use_extra = extra_tasks and random.random() < args.pool_target_prob
+        task = random.choice(extra_tasks if use_extra else tasks)
         n = len(task["graphs"])
         idx = torch.randperm(n)[:bs].tolist()
         graphs = [task["graphs"][i] for i in idx]
@@ -481,9 +467,7 @@ def _build_tl_pool(target_id, modes, exclude_ids, cfg, args):
 def stage2_full(target_id, cfg, args, device, meta_ckpt, modes=None, exclude_ids=None):
     """Non-aligned path: full 5-fold fine-tune of the (target-agnostic) meta-init into the target.
     Self-contained (no baseline import) — only the loaded init differs from scratch.
-
-    With ``--pool_add_target_train`` (source-target pooled ERM) each fold first pre-trains on the
-    pool plus that fold's target training data, then fine-tunes as usual."""
+    --pool_add_target_train (pooled ERM): each fold first pre-trains on pool + its training fold."""
     from torch.utils.data import DataLoader
     canon_smiles, canon_rt, chrom_float, chrom_int = _load_target(target_id, cfg, args)
     tgt_graphs = [_featurize(s, args) for s in canon_smiles]
@@ -499,20 +483,13 @@ def stage2_full(target_id, cfg, args, device, meta_ckpt, modes=None, exclude_ids
         meta_ckpt_fold = meta_ckpt
         if pool_tasks is not None:
             vt = [i for i in train_idx if tgt_graphs[i] is not None]
-            target_task = {
-                "id": target_id,
-                "smiles": [canon_smiles[i] for i in vt],
-                "graphs": [tgt_graphs[i] for i in vt],
-                "labels": torch.tensor((canon_rt[vt] - rt_mean) / (rt_std + 1e-8),
-                                       dtype=torch.float32),
-                "ci": None,
-                "cf": None,
-            }
-            # this init has seen the fold's training compounds, so it is only valid for
-            # the same split scheme and fold seed: both go in the name, or a rerun with
-            # another seed would reuse it and leak test compounds
-            meta_ckpt_fold = meta_ckpt.replace(
-                ".pt", f"_{args.split}_s{args.seed}_fold{fold}.pt")
+            target_task = {"id": target_id, "ci": None, "cf": None,
+                           "smiles": [canon_smiles[i] for i in vt],
+                           "graphs": [tgt_graphs[i] for i in vt],
+                           "labels": torch.tensor((canon_rt[vt] - rt_mean) / (rt_std + 1e-8),
+                                                  dtype=torch.float32)}
+            # the init has seen this fold's training compounds: never reuse it across split/seed
+            meta_ckpt_fold = meta_ckpt.replace(".pt", f"_{args.split}_s{args.seed}_fold{fold}.pt")
             pretrain_tl(target_id, modes, exclude_ids, cfg, args, device, meta_ckpt_fold,
                         tasks=pool_tasks, extra_tasks=[target_task])
         val_n = max(1, int(len(train_idx) * cfg.get("val_ratio", 0.1)))
@@ -645,9 +622,7 @@ def run_aligned(target_id, modes, exclude_ids, cfg, args, device):
             "labels": torch.tensor((canon_rt[vt] - rt_mean) / (rt_std + 1e-8), dtype=torch.float32),
             "ci": ci_t, "cf": cf_t,
         }
-        # --pool_exclude_test_mols: compound-disjoint pool for this fold, i.e. no test-fold
-        # compound appears in any source task under any condition. Compounds are compared
-        # as 2D SMILES, so a stereoisomer of a test compound is removed too.
+        # --pool_exclude_test_mols: no test-fold compound (2D, so stereoisomers too) in any source
         fold_tasks = tasks
         if args.pool_exclude_test_mols:
             test_set = {flat_smiles(canon_smiles[i]) for i in test_idx} - {None}
@@ -656,7 +631,7 @@ def run_aligned(target_id, modes, exclude_ids, cfg, args, device):
             print(f"[aligned] fold {fold}: compound-disjoint pool, removed {n_removed} molecules "
                   f"matching {len(test_set)} test compounds; "
                   f"{len(fold_tasks)}/{len(tasks)} tasks remain", flush=True)
-            assert not any(set(t["smiles"]) & test_set for t in fold_tasks), \
+            assert not any({flat_smiles(s) for s in t["smiles"]} & test_set for t in fold_tasks), \
                 "LEAK: test molecule left in pool"
         model = _make_model(cfg, args)
         trainer = _make_trainer(model, device, args)
@@ -666,8 +641,7 @@ def run_aligned(target_id, modes, exclude_ids, cfg, args, device):
         ref = None if args.no_target_anchor else tgt_ref
         src_w_fold = {} if src_w_all is not None else None
         _meta_loop(trainer, fold_tasks, args, fold_ckpt.replace(".pt", "_loss.csv"),
-                   tgt_ref=ref, model=model,
-                   src_w_accum=src_w_fold)
+                   tgt_ref=ref, model=model, src_w_accum=src_w_fold)
         if src_w_fold is not None:                         # write this fold's weights + merge into aggregate
             wp, ns = _write_src_weights(args.results_dir, target_id, args.seed, src_w_fold, fold=fold)
             print(f"[aligned] fold {fold}: wrote per-source weights -> {wp} ({ns} sources)")
@@ -787,8 +761,7 @@ def main():
     p.add_argument("--max_per_ds", type=int, default=100)
     p.add_argument("--max_tasks", type=int, default=0, help="cap #pool tasks (0 = all)")
     p.add_argument("--pool_min_mols", type=int, default=1,
-                   help="upstream=pool: min molecules per pool dataset; 32 (= k_support + "
-                        "k_query) gives TIMPANI's exact pool")
+                   help="upstream=pool: min molecules per pool dataset (32 = TIMPANI's pool)")
     p.add_argument("--log_src_weights", action="store_true",
                    help="probe: write per-source mean gradient-alignment weight to results_dir/srcweights_<t>_s<seed>.csv")
     p.add_argument("--meta_mode", choices=["timpani", "pool_support"], default="timpani",
@@ -825,16 +798,13 @@ def main():
     p.add_argument("--subsample_n", type=int, default=0,
                    help="data-efficiency: cap the target TRAIN fold to N compounds (0 = full; test untouched)")
     p.add_argument("--pool_add_target_train", action="store_true",
-                   help="tl/pool: source-target pooled ERM; pre-train per fold on the pool plus "
-                        "the target's training fold, without meta-learning")
+                   help="tl/pool: pooled ERM, pre-train per fold on pool + target training fold")
     p.add_argument("--pool_target_prob", type=float, default=0.2,
-                   help="pooled ERM: probability of drawing the target per pre-training step "
-                        "(0.2 matches one target gradient per four TIMPANI sources)")
+                   help="pooled ERM: per-step probability of drawing the target (0.2 ~ 1 in 4 sources)")
     p.add_argument("--split", choices=["random", "scaffold"], default="random",
                    help="target CV split: random k-fold (paper) or Bemis-Murcko scaffold k-fold")
     p.add_argument("--pool_exclude_test_mols", action="store_true",
-                   help="timpani: remove every test-fold molecule from all source tasks "
-                        "(compound-disjoint pool)")
+                   help="timpani: compound-disjoint pool (drop test-fold molecules from all sources)")
     p.add_argument("--no_target_anchor", action="store_true",
                    help="ablation (isolates P1): target-agnostic Stage-1 meta-init; keeps frozen Stage-2")
     p.add_argument("--verbose", action="store_true", default=True)
