@@ -6,7 +6,7 @@
 #
 # Targets default to the ten TL-difficult ones (all-targets: every eligible target
 # outside the paper's benchmark). Results go to results_revision/<experiment>/, and
-# a target whose result CSV is complete is skipped.
+# a target whose result CSV is complete is skipped, and a partial one is deleted and rerun.
 #
 #   pool-files         exclusion files for new targets and nearest sources (CPU, run first)
 #   all-targets        TIMPANI on the remaining eligible RepoRT datasets
@@ -48,6 +48,13 @@ TIMP="--strategy timpani --align both --align_meta_batch 4 --meta_steps 4000
       --k_support 16 --k_query 16 --max_per_ds 100 --finetune_freeze_encoder"
 
 complete() { [ -f "$1" ] && [ "$(wc -l < "$1")" -ge 6 ]; }   # header + 5 folds
+# done_or_reset <csv>: true if complete; otherwise delete a partial file from a crashed
+# run, because results are appended and its folds would otherwise be counted twice
+done_or_reset() {
+  if complete "$1"; then return 0; fi
+  if [ -f "$1" ]; then echo "removing incomplete $1"; rm -f "$1"; fi
+  return 1
+}
 excl() {                                                       # pool exclusion for a target
   local f="$POOL_FILES/per_target/$1.json"
   if [ -f "$f" ]; then echo "$f"; else echo "$BASE_EXCL"; fi
@@ -61,7 +68,7 @@ use_smrt_ckpt() {                     # the SMRT checkpoint is target- and fold-
 run() {
   local label=$1 t=$2 seed=$3 log="$OUT/logs/$1_$2.log"
   shift 3
-  if complete "$OUT/${label}_$t.csv"; then echo "skip $label $t"; return; fi
+  if done_or_reset "$OUT/${label}_$t.csv"; then echo "skip $label $t"; return; fi
   mkdir -p "$OUT/logs" "$CKPT"
   echo "[$EXP] $label $t $(date +%T)"
   python scripts/run_timp.py -t "$t" -s "$seed" --n_folds 5 --device "$GPU" --backbone gin \
@@ -73,7 +80,7 @@ run() {
 grt() {
   local dir=$1 label=$2 t=$3 log="$OUT/logs/$(basename "$1")_$2_$3.log"
   shift 3
-  if complete "$dir/${label}_$t.csv"; then echo "skip $label $t"; return; fi
+  if done_or_reset "$dir/${label}_$t.csv"; then echo "skip $label $t"; return; fi
   mkdir -p "$OUT/logs"
   echo "[$EXP] $label $t $(date +%T)"
   python baselines/stienstra2025/run.py -t "$t" --device "$GPU" --skip_pretrain \
