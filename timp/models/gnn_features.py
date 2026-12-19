@@ -2,7 +2,7 @@
 
 Reproduces the atom/bond features of ``scripts/preprocess_graph.py::_process_molecule`` exactly
 (same constant lists, same concatenation order, same one-hot drops), so a GNN backbone here sees
-input features identical to the DGL scratch/TL pipeline. Returns an adjacency as ``edge_index``
+input features identical to the NPZ graphs ``preprocess_graph.py`` writes. Returns an adjacency as ``edge_index``
 (2, E) for pure-torch message passing rather than DGL src/dst arrays.
 
 ``smiles_to_gnn_graph(smi)`` -> dict{node_attr (N,Dn) f32, edge_attr (E,De) f32, edge_index (2,E)

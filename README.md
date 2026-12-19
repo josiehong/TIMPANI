@@ -27,7 +27,7 @@ doc/                  RUNBOOK.md (experiment commands) and RESULTS.md (outputs p
 
 ## Installation
 
-TIMPANI requires Python ≥ 3.9, PyTorch, [RDKit](https://www.rdkit.org/), and [DGL](https://www.dgl.ai/). RDKit and DGL have platform-specific installs, so we recommend conda:
+TIMPANI requires Python ≥ 3.9, PyTorch and [RDKit](https://www.rdkit.org/). RDKit installs most reliably with conda:
 
 ```bash
 conda create -n timp python=3.10
@@ -36,9 +36,8 @@ conda activate timp
 # RDKit (conda-forge is the most reliable channel)
 conda install -c conda-forge rdkit
 
-# PyTorch and DGL: install the builds matching your CUDA/CPU setup
-#   PyTorch: https://pytorch.org/get-started/locally/
-#   DGL:     https://www.dgl.ai/pages/start.html
+# PyTorch: install the build matching your CUDA/CPU setup
+#   https://pytorch.org/get-started/locally/
 
 # Remaining Python dependencies + the timp package (editable)
 pip install -r requirements.txt

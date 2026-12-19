@@ -5,10 +5,73 @@ import json
 from rdkit import Chem, RDConfig, rdBase
 from rdkit.Chem import AllChem, ChemicalFeatures
 
-from util import MANUALLY_REMOVED_SUBSETS, check_metadata
-
 # Disable RDKit logging
 rdBase.DisableLog("rdApp.*")
+
+# RepoRT dataset specific constants
+MANUALLY_REMOVED_SUBSETS = [
+    # manually discarded 23 datasets
+    "0006",
+    "0008",
+    "0023",
+    "0059",
+    "0123",
+    "0128",
+    "0130",
+    "0131",
+    "0132",
+    "0133",
+    "0136",
+    "0137",
+    "0139",
+    "0143",
+    "0145",
+    "0148",
+    "0149",
+    "0151",
+    "0152",
+    "0154",
+    "0155",
+    "0156",
+    "0157",
+    # manually discarded two datasets
+    "0056",
+    "0057",
+    # One dataset uses a step-wise gradient
+    "0024",
+    # Suspicious subsets in meta-data
+    "0004",
+    "0005",
+    "0015",
+    "0021",
+    "0041",
+]
+
+REQUIRED_COLS = [
+    # (essential) Column properties
+    "id",
+    "column.name",
+    "column.t0",
+    "column.length",
+    "column.particle.size",
+    # (essential) Temperature
+    "column.temperature",
+    # (essential) Flow rate
+    "column.flowrate",
+]
+
+
+def check_metadata(path):
+    df = pd.read_csv(path, sep="\t")
+    for col in REQUIRED_COLS:
+        if col not in df.columns:
+            print(f"Missing required column: {col}")
+            return False
+        if df[col].isnull().any():
+            print(f"Column {col} has null values.")
+            return False
+    return True
+
 
 # Constants for feature extraction
 ATOM_LIST = ["H", "C", "N", "O", "F", "Si", "P", "S", "Cl", "Br", "I"]
