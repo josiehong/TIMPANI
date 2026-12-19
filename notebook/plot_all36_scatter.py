@@ -9,6 +9,7 @@ Run from anywhere:  python notebook/plot_all36_scatter.py
 """
 import glob
 import os
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -21,7 +22,6 @@ RP_C, HILIC_C, THR = "cornflowerblue", "darkorange", 0.8
 T10 = ["report0027", "report0183", "report0185", "report0180", "report0262",
        "report0263", "report0264", "report0382", "report0401", "report0420"]
 MERGED = {"report0184", "report0383"}          # near-duplicates collapsed into 0183 / 0382
-HILIC = {"report0027", "report0183", "report0185"}
 LABEL = {"report0027", "report0183", "report0402"}   # points named in the text
 
 plt.rcParams.update({   # shared figure style (matches Figs 1-5)
@@ -39,6 +39,20 @@ def folds(path):
     return None if len(df) < 5 else df.set_index("fold")
 
 
+def dataset_modes(targets):
+    """RP or HILIC for each target, from its RepoRT info.tsv (method.type)."""
+    import yaml
+    sys.path.insert(0, "scripts")
+    from compute_pool_exclusion import CONFIG, dataset_mode
+    root = yaml.safe_load(open(CONFIG))["repo_rt_root"]
+    modes = {t: dataset_mode(t, root) for t in targets}
+    bad = {t: m for t, m in modes.items() if m not in ("RP", "HILIC")}
+    if bad:
+        raise SystemExit(f"no RP/HILIC mode for {bad}: download RepoRT first "
+                         f"(bash scripts/get_data.sh)")
+    return modes
+
+
 def timp(t):
     a = folds(f"results_timp_benchmark_gin/timp_gin_{t}.csv")
     return a if a is not None else folds(f"results_revision/all_targets/timp_gin_{t}.csv")
@@ -47,7 +61,9 @@ def timp(t):
 def load():
     ov = pd.read_csv("results_revision/overlap.csv").set_index("target")["identical_frac"]
     rows = []
-    for p in sorted(glob.glob("results_screen_rerun/tl_gin_report*.csv")):
+    paths = sorted(glob.glob("results_screen_rerun/tl_gin_report*.csv"))
+    modes = dataset_modes([os.path.basename(p)[7:-4] for p in paths])
+    for p in paths:
         t = os.path.basename(p)[7:-4]
         if t in MERGED:
             continue
@@ -55,7 +71,7 @@ def load():
         if a is None or b is None:
             continue
         j = a.index.intersection(b.index)
-        rows.append(dict(target=t, mode="HILIC" if t in HILIC else "RP", tl_difficult=t in T10,
+        rows.append(dict(target=t, mode=modes[t], tl_difficult=t in T10,
                          tl_r2=a.loc[j, "R2"].mean(), timpani_r2=b.loc[j, "R2"].mean(),
                          tl_medae=a.loc[j, "MedAE"].mean(), timpani_medae=b.loc[j, "MedAE"].mean(),
                          overlap_pct=100 * ov[t] if t in ov.index else float("nan")))

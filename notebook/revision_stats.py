@@ -23,7 +23,6 @@ SCREEN = "results_screen_rerun"
 T10 = ["report0027", "report0183", "report0185", "report0180", "report0262",
        "report0263", "report0264", "report0382", "report0401", "report0420"]
 MERGED = {"report0184", "report0383"}           # merged into 0183 and 0382 in the paper
-HILIC = {"report0027", "report0183", "report0185"}
 FRESH_SEEDS = (43, 44)                          # fresh CV partitions; 42 is the paper's
 GRT = "baselines/results"
 
@@ -150,11 +149,26 @@ def table(title, rows, a="TL", b="TIMPANI"):
     say()
 
 
+def dataset_modes(targets):
+    """RP or HILIC for each target, from its RepoRT info.tsv (method.type)."""
+    import yaml
+    sys.path.insert(0, "scripts")
+    from compute_pool_exclusion import CONFIG, dataset_mode
+    root = yaml.safe_load(open(CONFIG))["repo_rt_root"]
+    modes = {t: dataset_mode(t, root) for t in targets}
+    bad = {t: m for t, m in modes.items() if m not in ("RP", "HILIC")}
+    if bad:
+        raise SystemExit(f"no RP/HILIC mode for {bad}: download RepoRT first "
+                         f"(bash scripts/get_data.sh)")
+    return modes
+
+
 def target_features(targets):
     """TL R², dataset size, mode and condition distance to METLIN-SMRT per target."""
     feat = pd.DataFrame(index=targets)
     feat["tl"] = [folds("TL", t).R2.mean() for t in targets]
-    feat["mode"] = ["HILIC" if t in HILIC else "RP" for t in targets]
+    modes = dataset_modes(targets)
+    feat["mode"] = [modes[t] for t in targets]
     sizes = pd.read_csv(f"{SCREEN}/tl_regression_features.csv").set_index("dataset")
     feat["size"] = sizes.dataset_size.reindex(targets)
     cache = f"{REV}/cond_distance.csv"
