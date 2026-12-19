@@ -1,21 +1,17 @@
 #!/bin/bash
-# Run all baseline methods on all target datasets.
-# Must be run from the project root: bash baselines/run_all_baselines.sh
+# External baselines (DNNpwa, MDC-ANN, MDL-TL, Graphormer-RT) on the ten TL-difficult targets.
+# Run from the repository root:
+#   bash baselines/run_all_baselines.sh
 #
-# Options:
-#   DEVICE_JU=<id>          GPU index for ju2021        (default: 0)
-#   DEVICE_WANG=<id>        GPU index for wang2023      (default: 0)
-#   DEVICE_LI=<id>          GPU index for li2025        (default: 0)
-#   DEVICE_STIENSTRA=<id>   GPU index for stienstra2025 (default: 0)
-#   N_FOLDS=<k>             number of folds             (default: 5)
-#   SEED=<s>                random seed                 (default: 42)
-#   N_WORKERS=<n>           Mordred parallel workers    (default: 8)
+# Options (environment variables):
+#   DEVICE_JU, DEVICE_WANG, DEVICE_LI, DEVICE_STIENSTRA   GPU per method (default: 0)
+#   N_FOLDS (default 5), SEED (default 42), N_WORKERS for Mordred (default 8)
 #
-# Example (4 GPUs):
-#   DEVICE_JU=0 DEVICE_WANG=1 DEVICE_LI=2 DEVICE_STIENSTRA=3 \
-#     bash baselines/run_all_baselines.sh
-
-set -e
+# Each method runs its targets in sequence (pre-training is cached after the first) and the
+# four methods run concurrently. A target whose result CSV is complete is skipped; a partial
+# one is deleted and rerun, because fold results are appended.
+# Results: baselines/results/<method>_<target>.csv and summary.csv. Logs: baselines/logs/.
+set -uo pipefail
 
 DEVICE_JU=${DEVICE_JU:-0}
 DEVICE_WANG=${DEVICE_WANG:-0}
@@ -23,109 +19,54 @@ DEVICE_LI=${DEVICE_LI:-0}
 DEVICE_STIENSTRA=${DEVICE_STIENSTRA:-0}
 N_FOLDS=${N_FOLDS:-5}
 SEED=${SEED:-42}
+NW=${N_WORKERS:-8}
+TARGETS="report0027 report0183 report0185 report0180 report0262 report0263 report0264
+         report0382 report0401 report0420"
+RES=baselines/results
+LOG=baselines/logs
+GRT_CKPT=baselines/stienstra2025/checkpoints/graphormer_pretrain
+mkdir -p "$RES" "$LOG"
 
-mkdir -p baselines/logs
-mkdir -p baselines/results
+# true if <method> has all folds for <target>; otherwise delete a partial file
+done_or_reset() {
+  local f="$RES/$1_$2.csv"
+  if [ -f "$f" ] && [ "$(wc -l < "$f")" -gt "$N_FOLDS" ]; then return 0; fi
+  rm -f "$f"
+  return 1
+}
 
-echo "========================================"
-echo " Baseline runner"
-echo " N_FOLDS=$N_FOLDS  SEED=$SEED"
-echo "========================================"
+# run_method <method> <gpu>
+run_method() {
+  local m=$1 gpu=$2 t extra
+  for t in $TARGETS; do
+    if done_or_reset "$m" "$t"; then echo "[$m] $t done, skipping"; continue; fi
+    extra=""
+    if [ "$m" = stienstra2025 ] && [ -f "${GRT_CKPT}_rp.pt" ] && [ -f "${GRT_CKPT}_hilic.pt" ]; then
+      extra="--skip_pretrain"
+    fi
+    echo "[$m] $t on GPU $gpu $(date +%T)"
+    python "baselines/$m/run.py" -t "$t" --n_folds "$N_FOLDS" -s "$SEED" --device "$gpu" $extra \
+      >> "$LOG/${m}_$t.log" 2>&1 || echo "[$m] $t FAILED, see $LOG/${m}_$t.log"
+  done
+}
 
-# -----------------------------------------------------------------------
-# Preprocessing (sequential — both steps are idempotent; skip if done).
-# Note: wang2023 MG embeddings require the GNN checkpoint produced by
-# wang2023/run.py itself, so we only compute MACCS + Mordred here (--no_mg).
-# run.py handles MG extraction internally after GNN pretraining.
-# -----------------------------------------------------------------------
-echo "[pre 1/2] Ju 2021 features (Mordred for SMRT + 11 targets)"
-python baselines/ju2021/preprocess.py --all --n_workers ${N_WORKERS:-8} \
-    >> baselines/logs/preprocess_ju2021.log 2>&1 \
-    || { echo "  FAILED"; tail -20 baselines/logs/preprocess_ju2021.log; exit 1; }
-echo "  done"
+echo "== Preprocessing (Mordred and MACCS on CPU)"
+python baselines/ju2021/preprocess.py --datasets SMRT $TARGETS --n_workers "$NW" \
+  > "$LOG/preprocess_ju2021.log" 2>&1 \
+  || { echo "ju2021 preprocessing failed, see $LOG/preprocess_ju2021.log"; exit 1; }
+# wang2023: SMRT first, since it fixes the descriptor columns the targets are aligned to.
+# MG embeddings come later, inside wang2023/run.py, after its GNN is pre-trained.
+python baselines/wang2023/preprocess.py --datasets SMRT --no_mg --n_workers "$NW" \
+  > "$LOG/preprocess_wang2023.log" 2>&1 \
+  && python baselines/wang2023/preprocess.py --datasets $TARGETS --no_mg --n_workers "$NW" \
+       --align_to baselines/wang2023/data/SMRT_wang2023.npz >> "$LOG/preprocess_wang2023.log" 2>&1 \
+  || { echo "wang2023 preprocessing failed, see $LOG/preprocess_wang2023.log"; exit 1; }
 
-echo "[pre 2/2] Wang 2023 features (MACCS + Mordred for SMRT + 11 targets)"
-# Step 1: preprocess SMRT — establishes MD_kept_cols (reference column selection)
-python baselines/wang2023/preprocess.py --datasets SMRT --no_mg --n_workers ${N_WORKERS:-8} \
-    >> baselines/logs/preprocess_wang2023.log 2>&1 \
-    || { echo "  SMRT FAILED"; tail -20 baselines/logs/preprocess_wang2023.log; exit 1; }
-# Step 2: preprocess targets aligned to SMRT columns (avoids MD shape mismatch at fine-tune)
-python baselines/wang2023/preprocess.py \
-    --datasets report0027 report0183 report0184 \
-               report0263 report0264 report0382 report0383 \
-               report0401 report0420 report0432 report0435 \
-    --align_to baselines/wang2023/data/SMRT_wang2023.npz \
-    --no_mg --n_workers ${N_WORKERS:-8} \
-    >> baselines/logs/preprocess_wang2023.log 2>&1 \
-    || { echo "  TARGETS FAILED"; tail -20 baselines/logs/preprocess_wang2023.log; exit 1; }
-echo "  done"
+echo "== Training and evaluation"
+run_method ju2021 "$DEVICE_JU" &
+run_method wang2023 "$DEVICE_WANG" &
+run_method li2025 "$DEVICE_LI" &
+run_method stienstra2025 "$DEVICE_STIENSTRA" &
+wait
 
-echo "Preprocessing complete. Starting methods..."
-echo "========================================"
-
-# -----------------------------------------------------------------------
-# Ju 2021 — all 11 datasets
-# Pretrain weighted AE + DNN on SMRT, fine-tune on each target.
-# -----------------------------------------------------------------------
-echo "[1/4] Ju 2021 (all 11 datasets)"
-python baselines/ju2021/run.py \
-    --n_folds $N_FOLDS \
-    -s $SEED \
-    --device $DEVICE_JU \
-    > baselines/logs/ju2021.log 2>&1 &
-JU_PID=$!
-
-# -----------------------------------------------------------------------
-# Wang 2023 — all 11 datasets
-# Uses self-contained GNN encoder (wang2023/gnn_encoder.py).
-# Pretrain GNN on D1 in-silico HILIC, then pretrain 7 adaptive MLPs on
-# SMRT, combination-select per target, 5-fold CV.
-# -----------------------------------------------------------------------
-echo "[2/4] Wang 2023 (all 11 datasets)"
-python baselines/wang2023/run.py \
-    --n_folds $N_FOLDS \
-    -s $SEED \
-    --device $DEVICE_WANG \
-    > baselines/logs/wang2023.log 2>&1 &
-WANG_PID=$!
-
-# -----------------------------------------------------------------------
-# Li 2025 — all 11 datasets
-# Pretrain two mode-specific DNNs (RP + HILIC), fine-tune on each target.
-# -----------------------------------------------------------------------
-echo "[3/4] Li 2025 (all 11 datasets)"
-python baselines/li2025/run.py \
-    --n_folds $N_FOLDS \
-    -s $SEED \
-    --device $DEVICE_LI \
-    > baselines/logs/li2025.log 2>&1 &
-LI_PID=$!
-
-# -----------------------------------------------------------------------
-# Stienstra 2025 — all 11 datasets
-# Pretrain two mode-specific Graphormer-RT models (RP + HILIC),
-# fine-tune on each target.
-# -----------------------------------------------------------------------
-echo "[4/4] Stienstra 2025 (all 11 datasets)"
-python baselines/stienstra2025/run.py \
-    --n_folds $N_FOLDS \
-    -s $SEED \
-    --device $DEVICE_STIENSTRA \
-    > baselines/logs/stienstra2025.log 2>&1 &
-STIENSTRA_PID=$!
-
-# -----------------------------------------------------------------------
-# Wait for all jobs
-# -----------------------------------------------------------------------
-echo "Waiting for all methods to complete..."
-wait $JU_PID        && echo "  Ju 2021 done"        || echo "  Ju 2021 FAILED (exit $?)"
-wait $WANG_PID      && echo "  Wang 2023 done"      || echo "  Wang 2023 FAILED (exit $?)"
-wait $LI_PID        && echo "  Li 2025 done"        || echo "  Li 2025 FAILED (exit $?)"
-wait $STIENSTRA_PID && echo "  Stienstra 2025 done" || echo "  Stienstra 2025 FAILED (exit $?)"
-
-echo ""
-echo "========================================"
-echo " All baselines complete."
-echo " Results: baselines/results/summary.csv"
-echo "========================================"
-cat baselines/results/summary.csv 2>/dev/null || echo "(summary.csv not yet written)"
+echo "== Done. Results in $RES/summary.csv"
