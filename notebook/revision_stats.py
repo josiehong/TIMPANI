@@ -44,8 +44,11 @@ for s in FRESH_SEEDS:
     PATHS[f"TIMPANI, seed {s}"] = REV + f"/fold_seed/timp_fs{s}_{{t}}.csv"
     PATHS[f"TIMPANI, compound-disjoint, seed {s}"] = (
         REV + f"/compound_disjoint/timp_disjoint_fs{s}_{{t}}.csv")
-for arm, name in (("scratch", "SC"), ("tl", "TL"), ("pooltl", "Pool TL"), ("timp", "TIMPANI")):
+SCAFFOLD_ARMS = (("scratch", "SC"), ("tl", "TL"), ("pooltl", "Pool TL"), ("timp", "TIMPANI"))
+for arm, name in SCAFFOLD_ARMS:            # run_revision.sh scaffold: seed 42 has no suffix
     PATHS[f"{name}, scaffold"] = REV + f"/scaffold/{arm}_scaf_{{t}}.csv"
+    for s in FRESH_SEEDS:
+        PATHS[f"{name}, scaffold, seed {s}"] = REV + f"/scaffold/{arm}_scaf_fs{s}_{{t}}.csv"
 
 LINES = []
 
@@ -228,11 +231,22 @@ def stricter_splits():
     table("Stricter splits (ten TL-difficult targets)", [
         ("Compound-disjoint pool, seed 42", compare(disjoint[:1], T10)),
         ("Compound-disjoint pool, pooled over fold seeds", compare(disjoint, T10)),
-        ("Scaffold split, TL", compare([("TL, scaffold", "TIMPANI, scaffold")], T10)),
-        ("Scaffold split, SC", compare([("SC, scaffold", "TIMPANI, scaffold")], T10)),
-        ("Scaffold split, Pool TL",
-         compare([("Pool TL, scaffold", "TIMPANI, scaffold")], T10)),
-    ], a="baseline")
+    ] + scaffold_rows(), a="baseline")
+
+
+def scaffold_rows():
+    """Scaffold split against each baseline: per fold seed, and pooled over the fresh seeds."""
+    rows = []
+    for _, base in SCAFFOLD_ARMS[:-1]:
+        pairs = {42: (f"{base}, scaffold", "TIMPANI, scaffold")}
+        pairs.update({s: (f"{base}, scaffold, seed {s}", f"TIMPANI, scaffold, seed {s}")
+                      for s in FRESH_SEEDS})
+        for s, pair in pairs.items():
+            rows.append((f"Scaffold split vs. {base}, seed {s}", compare([pair], T10)))
+        rows.append((f"Scaffold split vs. {base}, pooled over seeds "
+                     f"{', '.join(map(str, FRESH_SEEDS))}",
+                     compare([pairs[s] for s in FRESH_SEEDS], T10)))
+    return rows
 
 
 def metadata():
