@@ -79,7 +79,7 @@ Per-fold metrics and a summary go to `results_quickstart/`.
 
 [`doc/RUNBOOK.md`](doc/RUNBOOK.md) lists the commands for every experiment, step by step: screening, the TIMPANI benchmark, ablations and the external baselines. [`doc/RESULTS.md`](doc/RESULTS.md) maps each `results_*/` directory to the figure or table it produces, and the plotting and analysis scripts are in `notebook/`.
 
-The experiments added during review (scaffold and compound-disjoint splits, pool-matched controls, and all 36 eligible RepoRT datasets) are in section 7 of the runbook, and `python notebook/revision_stats.py` writes their summary to `results_revision/analysis.md`.
+The experiments added during review (scaffold and compound-disjoint splits, pool-matched controls, and all 36 eligible RepoRT datasets) are in section 6 of the runbook, and `python notebook/revision_stats.py` writes their summary to `results_revision/analysis.md`.
 
 ## Citation
 
