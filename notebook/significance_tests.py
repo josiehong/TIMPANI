@@ -6,11 +6,13 @@ each of the ten TL-difficult targets, then reports:
   * per-dataset paired test across the 5 folds (Wilcoxon) on R2 and MedAE,
   * a signed-rank test across the ten datasets on per-dataset mean R2/MedAE,
   * a bootstrap 95% CI on the aggregate mean delta-R2 (over all 50 fold pairs),
-  * a count of datasets where TIMPANI is significantly better.
+  * a count of datasets where TIMPANI is significantly better,
+  * GIN per-target p on seed 42, on the seed-43 partition and on both pooled (appendix table).
 
 GIN:  TL  = results_screen_rerun/tl_gin_<t>.csv ; TIMPANI = results_timp_benchmark_gin/timp_gin_<t>.csv
 GRT:  TL  = baselines/results/stienstra2025_<t>.csv ;
       TIMPANI = results_timp_benchmark_grt/timp_grt_<t>.csv
+Seed 43: results_experiments/fold_seed/{tl,timp}_fs43_<t>.csv (run_experiments.sh fold-seed)
 Run:  python notebook/significance_tests.py   (from repo root)
 """
 import os, warnings
@@ -89,6 +91,23 @@ def run(backbone):
     print(f"  TIMPANI higher R2 on {n_better}/{n}; significantly higher (fold p<0.05) on {n_sig}/{n}")
 
 
+def per_target_seeds():
+    """GIN per-target Wilcoxon p on R2: seed 42, seed 43 and the ten pooled fold pairs."""
+    print(f"\n{'='*70}\nGIN per target: p42, p43, pooled\n{'='*70}")
+    fs = "results_experiments/fold_seed/{}_fs43_{}.csv"
+    for t in TARGETS:
+        runs = [(load_folds(f"results_screen_rerun/tl_gin_{t}.csv"),
+                 load_folds(f"results_timp_benchmark_gin/timp_gin_{t}.csv")),
+                (load_folds(fs.format("tl", t)), load_folds(fs.format("timp", t)))]
+        if any(d is None for r in runs for d in r):
+            print(f"  [skip {t}] missing results")
+            continue
+        pairs = [[(tp[f][0], tl[f][0]) for f in sorted(set(tl) & set(tp))] for tl, tp in runs]
+        ps = [wilcoxon(*zip(*x)).pvalue for x in pairs + [pairs[0] + pairs[1]]]
+        print(f"  {t[6:]}: " + "  ".join(f"{n}={p:.3f}" for n, p in zip(("p42", "p43", "pool"), ps)))
+
+
 if __name__ == "__main__":
     run("gin")
     run("grt")
+    per_target_seeds()

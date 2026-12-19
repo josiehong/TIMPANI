@@ -1,16 +1,12 @@
-#!/usr/bin/env bash
-# Re-screen all preprocessed RepoRT datasets (>100 compounds) with SC + conventional TL(SMRT)
-# on the pure-torch GIN, to re-identify the TL-difficult set (TL R^2 < 0.8) for the Limitations
-# section under the new backbone. TL pre-trains once on METLIN-SMRT and reuses the checkpoint.
-# Results for EVERY screened dataset (difficult and easy) are saved to results_screen/.
-#   bash scripts/run_screen.sh                 # default: GPUs 0 1 2 (sharded)
-#   bash scripts/run_screen.sh "0 1 2"         # shard across the listed GPUs
-#   bash scripts/run_screen.sh 0               # single GPU
-#   bash scripts/run_screen.sh -1              # CPU
-# Prereq: bash scripts/get_data.sh (SMRT enabled) + python scripts/preprocess_graph.py  -> smrt.csv + NPZs
+#!/bin/bash
+# Screen: scratch (SC) and conventional TL from METLIN-SMRT on every preprocessed RepoRT dataset
+# (GIN, seed 42, 5-fold CV). A dataset is TL-difficult when TL R2 < 0.8. The first target
+# pre-trains the SMRT checkpoint that every TL run reuses.
+#   bash scripts/run_screen.sh "0 1"      # GPUs to shard across (default "0 1 2"; -1 = CPU)
+# Results: results_screen_rerun/{scratch_gin,tl_gin}_<t>.csv and summary.csv.
 set -uo pipefail
 read -r -a GPUS <<< "${1:-0 1 2}"    # space-separated GPU ids -> array
-OUT=results_screen
+OUT=results_screen_rerun
 LOGDIR=baselines/logs
 CKPT=checkpoints_timp/tl_init_smrt.pt
 mkdir -p "$LOGDIR" "$OUT"

@@ -8,7 +8,7 @@ both modes). report0183 also writes the main-text names (loss_landscape_{tl,timp
 others feed the appendix grid (loss_landscape_{target}_{tl,timpani}). CPU by default so it does
 not contend with GPU training; set LL_DEVICE=cuda:0 to override.
 
-For the camera-ready, report0183 also writes a single 1x2 figure (TL | TIMPANI, shared color
+report0183 also writes a single 1x2 figure (TL | TIMPANI, shared color
 scale) sized for one ACM column: loss_landscape_report0183_pair.pdf.
 
 Reads checkpoints_timp/{timp_align_<t>_gin_fold0, tl_init_smrt}.pt + each target's NPZ.

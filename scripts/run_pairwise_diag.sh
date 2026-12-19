@@ -1,28 +1,10 @@
 #!/usr/bin/env bash
-# =============================================================================
-# PAIRWISE TRANSFER DIAGNOSTIC  (strengthens the paper's headline: fig:motivation)
-# -----------------------------------------------------------------------------
-# The current diagnostic correlates single-source TL R^2 with condition-distance
-# to ONE fixed source (METLIN-SMRT), across ~36 targets. This experiment makes it
-# far stronger: for MANY (source, target) pairs it runs single-source TL from an
-# ARBITRARY RepoRT source dataset (new --upstream single path in run_timp.py) and
-# fine-tunes on the target. Regressing the resulting transfer R^2 on the
-# source->target condition-distance vs. molecular-overlap (analyze_pairwise_diag.py)
-# then shows WITHIN each target that closer-condition sources transfer better --
-# controlling for target difficulty and removing the "it's just SMRT" objection.
-#
-# Sharding: this script pre-trains ONE init per SOURCE and reuses it across all
-# targets, so shard by SOURCE across GPUs (disjoint source lists -> no checkpoint
-# races). Each GPU gets its own meta_dir as a second safety net.
-#
-#   bash scripts/run_pairwise_diag.sh <GPU> [source_id ...]      # default: all sources
-# Example on 4 GPUs (split the 38 sources 4 ways -- see the plan doc):
-#   bash scripts/run_pairwise_diag.sh 0 report0027 report0179 ... &
-#   bash scripts/run_pairwise_diag.sh 1 report0189 report0190 ... &   # etc.
-#
-# Idempotent: skips any (source,target) whose 5-fold CSV already exists.
-# Results -> results_pairwise_diag/  (one CSV per pair: diag_<source>_<target>.csv)
-# =============================================================================
+# Pairwise transfer diagnostic (motivation figure, bottom row): single-source TL from each RepoRT
+# source dataset to each of the ten TL-difficult targets. One pre-trained init per source is reused
+# across targets, so shard by source across GPUs.
+#   bash scripts/run_pairwise_diag.sh <gpu> [source ...]      # default: every dataset as a source
+# Results: results_pairwise_diag/diag_<source>_<target>.csv; analyze with
+# notebook/analyze_pairwise_diag.py. Complete pairs are skipped.
 set -uo pipefail
 REPO="${TIMPANI_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$REPO"
@@ -59,4 +41,3 @@ for src in $SOURCES; do
   done
 done
 echo "==================== PAIRWISE DIAGNOSTIC DONE (gpu $GPU) $(date) ===================="
-echo "Analyze with:  python notebook/analyze_pairwise_diag.py"

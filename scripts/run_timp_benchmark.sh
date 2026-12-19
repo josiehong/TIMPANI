@@ -1,20 +1,9 @@
-#!/usr/bin/env bash
-# TIMPANI (target-anchored meta-init + frozen-encoder Stage-2) on the 14 benchmark targets —
-# 10 TL-difficult + 4 TL-easy (post-audit set). Mode-matched pool.
-# Per-target near-duplicate datasets are excluded from the pool via results_screen/pool_exclusion.json
-# (on top of the config's hold-out of ALL 14 targets). The exclusion is backbone-independent (it is
-# computed on 2D SMILES + RT correlation), so both backbones use the SAME pool.
-#
-# Backbone (first arg, default gin):
-#   gin  — metadata-free GNN; SC/TL baselines are in results_screen/ (TL upstream = METLIN-SMRT)
-#   grt  — Graphormer-RT (metadata); TL baseline is pool-based (run separately), needs a GPU
-# This script runs the TIMPANI arm only. Round-robins targets across the given GPUs (one sequential
-# queue per GPU); results go to results_timp_benchmark_<backbone>/.
-#   bash scripts/run_timp_benchmark.sh gin 0 1 2   # GIN track, 3 GPUs
-#   bash scripts/run_timp_benchmark.sh grt 0 1 2   # GRT track, same 14 targets/pool
-#   bash scripts/run_timp_benchmark.sh 0 1 2       # backbone omitted -> gin (back-compat)
-set -uo pipefail
-
+#!/bin/bash
+# Benchmark: TIMPANI on the 14 targets (ten TL-difficult, four TL-easy) with the matched per-mode
+# pool (results_screen/pool_exclusion_mode.json), shared by both backbones. SC and TL for GIN come
+# from the screen; the Graphormer-RT baselines from baselines/run_all_baselines.sh.
+#   bash scripts/run_timp_benchmark.sh gin 0 1 2   # backbone (gin|grt), then GPUs (default 0 1 2)
+# Results: results_timp_benchmark_<backbone>/timp_<backbone>_<t>.csv and summary.csv.
 BACKBONE=gin
 if [[ "${1:-}" == "gin" || "${1:-}" == "grt" ]]; then BACKBONE="$1"; shift; fi
 if [ $# -gt 0 ]; then GPUS=("$@"); else GPUS=(0 1 2); fi

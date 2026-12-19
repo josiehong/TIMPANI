@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Data-efficiency on report0183 (GIN): SC / TL(SMRT) / TIMPANI(mode-pool) vs. target train size.
-# --subsample_n caps the target TRAIN fold (test untouched); it limits BOTH the Stage-1 anchor and
-# Stage-2 fine-tune (run_timp.py:498). TIMPANI uses the mode-matched pool (deployment-realistic,
-# matching the main benchmark), NOT SMRT-only. Sizes fit 0183's ~92-compound 5-fold train fold;
-# the top point (label 92) is the FULL train fold (subsample_n=0). Results -> results_dataeff/.
+# Data efficiency (figure "The Advantage Emerges as Target Data Grow"): SC, TL (SMRT) and TIMPANI
+# on report0183 with the training fold capped at 40, 60, 80 and all 92 compounds (--subsample_n;
+# the test fold is untouched).
+#   bash scripts/run_dataeff.sh [gpu0] [gpu1]
+# Results: results_dataeff/summary.csv; plot with notebook/plot_dataeff.py.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+G0="${1:-0}"; G1="${2:-$G0}"
 OUT=results_dataeff; LOG=baselines/logs; mkdir -p "$OUT" "$LOG"
 EXCL=results_screen/pool_exclusion_mode.json
 DLOG="$LOG/dataeff.log"
@@ -27,8 +28,8 @@ run_size(){ local N="$1" D="$2" L="$3"
   echo "  OK size $L" >>"$DLOG"; }
 
 echo "[$(date +%F_%T)] dataeff start (0183 GIN; sizes 40 60 80 92-full)" >>"$DLOG"
-{ run_size 40 0 40; run_size 80 0 80; } &     # GPU 0 queue
-{ run_size 60 1 60; run_size  0 1 92; } &     # GPU 1 queue (N=0 -> full train fold, labeled 92)
+{ run_size 40 "$G0" 40; run_size 80 "$G0" 80; } &
+{ run_size 60 "$G1" 60; run_size 0 "$G1" 92; } &     # N=0: the full training fold
 wait
 
 python - "$OUT" <<'PY'

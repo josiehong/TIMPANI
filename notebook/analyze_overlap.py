@@ -7,7 +7,7 @@ Run from the repository root (needs the RepoRT data):
 
     python notebook/analyze_overlap.py [target ...]   # default: ten TL-difficult targets
 
-Writes results_revision/overlap.csv and prints a markdown table.
+Writes results_experiments/overlap.csv and prints a markdown table.
 """
 import json
 import os
@@ -21,11 +21,11 @@ from rdkit.Chem import AllChem
 sys.path.insert(0, "scripts")
 from compute_pool_exclusion import (CONFIG, MIN_MOLS, all_report_ids,  # noqa: E402
                                     dataset_mode, load_dataset_rt)
-from revision_stats import T10  # noqa: E402
+from experiment_stats import T10  # noqa: E402
 
 RDLogger.DisableLog("rdApp.*")
 BASE = "results_screen/pool_exclusion_mode.json"
-PER_TARGET = "results_revision/pool_files/per_target/{t}.json"
+PER_TARGET = "results_experiments/pool_files/per_target/{t}.json"
 _FP = {}
 
 
@@ -63,8 +63,8 @@ def main(targets):
         print(f"[overlap] {t}: identical {rows[-1]['identical_frac']:.1%}, "
               f"identical or analog {rows[-1]['neighbor_or_identical_frac']:.1%}", flush=True)
     df = pd.DataFrame(rows)
-    os.makedirs("results_revision", exist_ok=True)
-    df.to_csv("results_revision/overlap.csv", index=False)
+    os.makedirs("results_experiments", exist_ok=True)
+    df.to_csv("results_experiments/overlap.csv", index=False)
     print("\n| Target | Mode | Compounds | Pool datasets | Identical | Identical or analog |")
     print("|---|---|---|---|---|---|")
     for r in df.itertuples():

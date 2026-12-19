@@ -1,7 +1,7 @@
 """TL vs. TIMPANI R2 on all 36 eligible RepoRT datasets (GIN, 5-fold CV, seed 42), colored by mode,
 with the y = x diagonal and the TL R2 = 0.8 TL-difficult threshold.
 
-Writes doc/figures/all36_scatter.pdf (+ .png) and results_revision/all36_per_dataset.csv.
+Writes doc/figures/all36_scatter.pdf (+ .png) and results_experiments/all36_per_dataset.csv.
 Run from anywhere:  python notebook/plot_all36_scatter.py
 """
 import glob
@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from revision_stats import MERGED, SCREEN, T10, dataset_modes, folds
+from experiment_stats import MERGED, SCREEN, T10, dataset_modes, folds
 
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # repo root
 OUT = "doc/figures"
@@ -32,7 +32,7 @@ def load():
                            for p in sorted(glob.glob(f"{SCREEN}/tl_gin_report*.csv")))
                if t not in MERGED]
     modes = dataset_modes(targets)
-    ov = pd.read_csv("results_revision/overlap.csv").set_index("target")["identical_frac"]
+    ov = pd.read_csv("results_experiments/overlap.csv").set_index("target")["identical_frac"]
     rows = []
     for t in targets:
         a, b = folds("TL", t), folds("TIMPANI", t)
@@ -52,8 +52,8 @@ def load():
 def main():
     df = load()
     os.makedirs(OUT, exist_ok=True)
-    os.makedirs("results_revision", exist_ok=True)
-    df.sort_values("tl_r2").to_csv("results_revision/all36_per_dataset.csv", index=False, float_format="%.4f")
+    os.makedirs("results_experiments", exist_ok=True)
+    df.sort_values("tl_r2").to_csv("results_experiments/all36_per_dataset.csv", index=False, float_format="%.4f")
 
     fig, ax = plt.subplots(figsize=(2.3, 2.1))
     ax.plot([0, 1], [0, 1], color="gray", lw=0.6, zorder=0)

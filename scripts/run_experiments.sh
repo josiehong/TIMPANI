@@ -1,28 +1,23 @@
 #!/usr/bin/env bash
-# Revision experiments: controls and stricter splits requested in review.
-# Run from the repository root:
-#   bash scripts/run_revision.sh <experiment> [gpu] [target ...]
-#   bash scripts/run_revision.sh                 # = camera-ready on GPU 0
-#
-# Targets default to the ten TL-difficult ones (all-targets: every eligible target outside
-# the benchmark). Results go to results_revision/<experiment>/; complete results are skipped,
-# partial ones deleted and rerun.
+# Additional GIN and Graphormer-RT experiments, in the order of the paper. Run from the repository root:
+#   bash scripts/run_experiments.sh <experiment> [gpu] [target ...]
+# Targets default to the ten TL-difficult ones. Results go to results_experiments/<experiment>/;
+# complete results are skipped, partial ones deleted and rerun.
 #
 #   pool-files         exclusion files for new targets and nearest sources (CPU, run first)
-#   all-targets        TIMPANI on the remaining eligible RepoRT datasets
 #   fold-seed          TL and TIMPANI on a fresh CV partition (SEED, default 43)
+#   all-targets        TIMPANI on every other eligible RepoRT dataset
+#   metadata           Graphormer-RT with the target's metadata removed (Table 3) or permuted,
+#                      each with and without fine-tuning
 #   pool-tl            TL pre-trained on TIMPANI's pool, without the target
+#   pooled-erm         pre-training on the pool plus the target's training fold
 #   nearest-source     TL pre-trained on the k condition-nearest sources, k = 1, 3, 5
 #   no-meta            TIMPANI without the meta-learning inner loop
-#   pooled-erm         pre-training on the pool plus the target's training fold
 #   compound-disjoint  TIMPANI with test-fold molecules removed from the pool (SEED, default 42)
 #   scaffold           scaffold split for each seed in SEEDS (default "43 44") and arm in ARMS
 #                      (default "tl timp"; also scratch, pooltl); seeds other than 42 add _fs<seed>
-#   metadata           Graphormer-RT with permuted metadata, and without fine-tuning
-#   metadata-noft-permuted   only the permuted-metadata run without fine-tuning
-#   camera-ready       (default) scaffold seeds 43, 44 (TL, TIMPANI) and metadata-noft-permuted
 set -uo pipefail
-EXP="${1:-camera-ready}"
+EXP="${1:?usage: $0 <experiment> [gpu] [target ...]}"
 GPU="${2:-0}"
 shift $(($# < 2 ? $# : 2))
 
@@ -35,10 +30,10 @@ ELIGIBLE="$T10 $T4 report0179 report0182 report0188 report0189 report0190 report
           report0203 report0204 report0329 report0392 report0400 report0402 report0403
           report0428 report0438"
 
-OUT="results_revision/${EXP//-/_}"
+OUT="results_experiments/${EXP//-/_}"
 CKPT="$OUT/ckpt"
 BASE_EXCL=results_screen/pool_exclusion_mode.json
-POOL_FILES=results_revision/pool_files
+POOL_FILES=results_experiments/pool_files
 SMRT_TL="--upstream smrt --finetune_epochs 500"
 POOL_TL="--strategy tl --upstream pool --pool_min_mols 32 --meta_steps 4000 --finetune_epochs 500"
 TIMP="--strategy timpani --align both --align_meta_batch 4 --meta_steps 4000
@@ -111,25 +106,11 @@ scaffold_seed() {
   done
 }
 
-# metadata_noft_permuted: Graphormer-RT, target metadata permuted, no target fine-tuning
-metadata_noft_permuted() {
-  local t
-  for t in $TARGETS; do
-    grt "$OUT/noft" stienstra2025_shuffle100 "$t" --finetune_epochs 0 \
-      --degrade_meta_mode shuffle --degrade_meta_rate 1
-  done
-}
-
 TARGETS="${*:-$T10}"
 case "$EXP" in
   pool-files)
     python scripts/make_pool_files.py per-target $ELIGIBLE
     python scripts/make_pool_files.py nearest $T10
-    ;;
-  all-targets)
-    [ $# -gt 0 ] || TARGETS=$(for t in $ELIGIBLE; do
-      [[ " $T10 $T4 " == *" $t "* ]] || echo "$t"; done)
-    for t in $TARGETS; do run timp_gin "$t" 42 $TIMP --pool_exclusion "$(excl "$t")"; done
     ;;
   fold-seed)
     SEED="${SEED:-43}"
@@ -140,9 +121,30 @@ case "$EXP" in
       run "timp_fs$SEED" "$t" "$SEED" $TIMP --pool_exclusion "$(excl "$t")"
     done
     ;;
+  all-targets)
+    [ $# -gt 0 ] || TARGETS=$(for t in $ELIGIBLE; do
+      [[ " $T10 $T4 " == *" $t "* ]] || echo "$t"; done)
+    for t in $TARGETS; do run timp_gin "$t" 42 $TIMP --pool_exclusion "$(excl "$t")"; done
+    ;;
+  metadata)
+    for t in $TARGETS; do
+      grt baselines/results stienstra2025_field100 "$t" --degrade_meta_rate 1
+      grt "$OUT" stienstra2025_shuffle100 "$t" --degrade_meta_mode shuffle --degrade_meta_rate 1
+      grt "$OUT/noft" stienstra2025 "$t" --finetune_epochs 0
+      grt "$OUT/noft" stienstra2025_field100 "$t" --finetune_epochs 0 --degrade_meta_rate 1
+      grt "$OUT/noft" stienstra2025_shuffle100 "$t" --finetune_epochs 0 \
+        --degrade_meta_mode shuffle --degrade_meta_rate 1
+    done
+    ;;
   pool-tl)
     for t in $TARGETS; do
       run pooltl "$t" 42 $POOL_TL --max_per_ds 100 --pool_exclusion "$(excl "$t")"
+    done
+    ;;
+  pooled-erm)
+    for t in $TARGETS; do
+      run pooled_erm "$t" 42 $POOL_TL --max_per_ds 100 --pool_add_target_train \
+        --pool_target_prob 0.2 --pool_exclusion "$(excl "$t")"
     done
     ;;
   nearest-source)
@@ -159,12 +161,6 @@ case "$EXP" in
       run timp_noinner "$t" 42 $TIMP --inner_steps 0 --pool_exclusion "$(excl "$t")"
     done
     ;;
-  pooled-erm)
-    for t in $TARGETS; do
-      run pooled_erm "$t" 42 $POOL_TL --max_per_ds 100 --pool_add_target_train \
-        --pool_target_prob 0.2 --pool_exclusion "$(excl "$t")"
-    done
-    ;;
   compound-disjoint)
     SEED="${SEED:-42}"
     label=timp_disjoint
@@ -175,24 +171,6 @@ case "$EXP" in
     ;;
   scaffold)
     for s in ${SEEDS:-43 44}; do scaffold_seed "$s" ${ARMS:-tl timp}; done
-    ;;
-  metadata)
-    for t in $TARGETS; do
-      grt "$OUT" stienstra2025_shuffle100 "$t" --degrade_meta_mode shuffle --degrade_meta_rate 1
-      grt "$OUT/noft" stienstra2025 "$t" --finetune_epochs 0
-      grt "$OUT/noft" stienstra2025_field100 "$t" --finetune_epochs 0 --degrade_meta_rate 1
-    done
-    metadata_noft_permuted
-    ;;
-  metadata-noft-permuted)
-    OUT="results_revision/metadata"
-    metadata_noft_permuted
-    ;;
-  camera-ready)
-    OUT="results_revision/scaffold"
-    for s in 43 44; do scaffold_seed "$s" tl timp; done
-    OUT="results_revision/metadata"
-    metadata_noft_permuted
     ;;
   *)
     echo "unknown experiment: $EXP (see the header of $0)" >&2

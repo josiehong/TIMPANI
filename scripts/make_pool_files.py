@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""Pool-exclusion files for the revision experiments (scripts/run_revision.sh).
+"""Pool-exclusion files for scripts/run_experiments.sh.
 
 run_timp.py removes from a target's pool the benchmark targets in the config and
 the datasets listed under the target's mode in ``--pool_exclusion``. This script
-writes two kinds of exclusion file into results_revision/pool_files/:
+writes two kinds of exclusion file into results_experiments/pool_files/:
 
 * ``per-target``: for a target outside the benchmark, the matched-pool file plus
   the target and its same-condition replicates, so it never sits in its own pool.
@@ -31,7 +31,7 @@ from compute_pool_exclusion import (CONFIG, MIN_MOLS, all_report_ids,  # noqa: E
                                     dataset_mode, find_exclusions, load_dataset_rt)
 
 BASE = "results_screen/pool_exclusion_mode.json"
-OUT = "results_revision/pool_files"
+OUT = "results_experiments/pool_files"
 KS = (1, 3, 5)
 
 

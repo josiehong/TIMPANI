@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""Statistics for the revision experiments (scripts/run_revision.sh).
+"""Statistics for scripts/run_experiments.sh, in the order of the paper.
 
-Run from the repository root; prints markdown and writes results_revision/analysis.md:
+Run from the repository root; prints markdown and writes results_experiments/analysis.md:
 
-    python notebook/revision_stats.py
+    python notebook/experiment_stats.py
 
 The target dataset is the unit of inference: each target contributes its mean
 over CV folds, and p is a paired Wilcoxon test on those means. Sections whose
@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import wilcoxon
 
-REV = "results_revision"
+REV = "results_experiments"
 SCREEN = "results_screen_rerun"
 T10 = ["report0027", "report0183", "report0185", "report0180", "report0262",
        "report0263", "report0264", "report0382", "report0401", "report0420"]
@@ -44,7 +44,7 @@ for s in FRESH_SEEDS:
     PATHS[f"TIMPANI, compound-disjoint, seed {s}"] = (
         REV + f"/compound_disjoint/timp_disjoint_fs{s}_{{t}}.csv")
 SCAFFOLD_ARMS = (("scratch", "SC"), ("tl", "TL"), ("pooltl", "Pool TL"), ("timp", "TIMPANI"))
-for arm, name in SCAFFOLD_ARMS:            # run_revision.sh scaffold: seed 42 has no suffix
+for arm, name in SCAFFOLD_ARMS:            # run_experiments.sh scaffold: seed 42 has no suffix
     PATHS[f"{name}, scaffold"] = REV + f"/scaffold/{arm}_scaf_{{t}}.csv"
     for s in FRESH_SEEDS:
         PATHS[f"{name}, scaffold, seed {s}"] = REV + f"/scaffold/{arm}_scaf_fs{s}_{{t}}.csv"
@@ -266,7 +266,7 @@ def metadata():
     say("## Graphormer-RT target metadata (ten TL-difficult targets, seed 42)")
     say()
     variants = [("Correct", "stienstra2025", GRT),
-                ("Missing (Table 3)", "stienstra2025_field100", GRT),
+                ("Missing", "stienstra2025_field100", GRT),
                 ("Permuted", "stienstra2025_shuffle100", f"{REV}/metadata")]
     say("| Target metadata | Mean R² with fine-tuning | Median R² without fine-tuning |")
     say("|---|---|---|")
@@ -299,9 +299,9 @@ def divergence():
 
 
 if __name__ == "__main__":
-    say("# Revision statistics")
+    say("# Experiment statistics")
     say()
-    for section in (all_targets, fold_splits, controls, stricter_splits, metadata, divergence):
+    for section in (fold_splits, all_targets, divergence, metadata, controls, stricter_splits):
         section()
     os.makedirs(REV, exist_ok=True)
     with open(f"{REV}/analysis.md", "w") as fh:

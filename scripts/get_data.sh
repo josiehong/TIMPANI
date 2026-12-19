@@ -1,10 +1,6 @@
 #!/bin/bash
-# Download and preprocess the RepoRT dataset.
-# (SMRT is no longer used by the current method — its download is commented out below.)
-# Data is stored at the repository root: <repo>/data/
-#
-# Usage: bash get_data.sh   (from any directory)
-
+# Download RepoRT and METLIN-SMRT into <repo>/data/ and build the graphs (preprocess_graph.py).
+#   bash scripts/get_data.sh   (from any directory)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,6 +24,6 @@ else
     echo "SMRT_dataset.sdf already exists, skipping."
 fi
 
-# Run preprocessing (2D graph only; 3D conformation/geom preprocessing removed — no 3D model)
+# Build the 2D molecular graphs
 cd "$SCRIPT_DIR"
 python preprocess_graph.py

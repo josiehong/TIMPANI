@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# TIMPANI hyperparameter ablation on report0183 (GIN), one-factor-at-a-time from the benchmark
-# config (meta_steps=4000, align=both, k_support=k_query=16). Axes: meta_steps, align, k.
-# NOTE: single-run per config -> ~+-0.05 GPU non-determinism; treat >~0.05 gains as candidates to
-# re-verify with extra seeds before adopting. Runs concurrently with GRT (GIN is light).
+# Meta-training hyperparameter sensitivity (appendix) on report0183, GIN: one factor at a time
+# from the benchmark setting (meta_steps 4000, align both, k 16).
+#   bash scripts/ablation_0183.sh [gpu0] [gpu1]
+# Results: results_ablation_0183/summary.csv.
 set -o pipefail
 cd "$(dirname "$0")/.."
+G0="${1:-0}"; G1="${2:-$G0}"
 LOG=baselines/logs/ablation_0183.log
 OUT=results_ablation_0183
 mkdir -p "$OUT"
@@ -20,19 +21,19 @@ run_one() {  # <label> <meta_steps> <align> <k> <device>
     && echo "  OK $1" >>"$LOG" || echo "  FAIL $1" >>"$LOG"
 }
 
-# queue 0 (gpu0) and queue 1 (gpu1): each line = label meta align k
+# two GPU queues; each line: label meta_steps align k gpu
 q0() {
-  run_one meta8000  8000 both 16 0
-  run_one baseline  4000 both 16 0
-  run_one meta1000  1000 both 16 0
-  run_one alignmol  4000 mol  16 0
+  run_one meta8000  8000 both 16 "$G0"
+  run_one baseline  4000 both 16 "$G0"
+  run_one meta1000  1000 both 16 "$G0"
+  run_one alignmol  4000 mol  16 "$G0"
 }
 q1() {
-  run_one k32       4000 both 32 1
-  run_one alignnone 4000 none 16 1
-  run_one k24       4000 both 24 1
-  run_one meta2000  2000 both 16 1
-  run_one k8        4000 both  8 1
+  run_one k32       4000 both 32 "$G1"
+  run_one alignnone 4000 none 16 "$G1"
+  run_one k24       4000 both 24 "$G1"
+  run_one meta2000  2000 both 16 "$G1"
+  run_one k8        4000 both  8 "$G1"
 }
 
 echo "[$(date +%F_%T)] ablation_0183 start (9 configs: meta_steps x align x k)" >>"$LOG"
