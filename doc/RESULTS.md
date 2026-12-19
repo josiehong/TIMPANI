@@ -1,17 +1,16 @@
-# Results Directory Guide
+# Output folders
 
-What each `results_*/` directory holds and which paper artifact it produces. Generated 2026-07-21.
+What each output folder holds and the script that writes it, in the order of the paper. The commands are in [RUNBOOK.md](RUNBOOK.md).
 
-| directory | paper artifact | contents |
+| Folder | Written by | Used for |
 |---|---|---|
-| `results_gin_batch/` | **Table 4, §6.1** (component ablation) | rungs `tl`/`pool`/`anchor`/`align` × seeds 42–44, 10 TL-difficult targets. (`poolTL_s42` is a mislabeled duplicate of the pool rung — ignore.) |
-| `results_repcv/` | **Table 1, App B.1** | repeated-CV benchmark (`timp`, `tl`) for per-dataset significance |
-| `results_timp_benchmark_gin/` | Table 1 | GIN+TIMPANI benchmark |
-| `results_timp_benchmark_grt/` | **Table 2, App B.2** | Graphormer-RT +TIMPANI / +TL baselines |
-| `results_pairwise_diag/` | **Fig 2d–f** | pairwise single-source TL diagnostic (370 source→target pairs) |
-| `results_screen/` | target selection + pool exclusions | single-source TL screening; input to `compute_pool_exclusion.py` and most run scripts (16 refs) |
-| `results_screen_rerun/` | **Fig 2a–d** | re-run screening read by the motivation plotters |
-| `results_dataeff/` | **Fig 3** | data-efficiency subsampling (`sc`/`tl`/`tp`) on 0183, read by `plot_dataeff.py` |
-| `results_ablation_0183/` | **App B.4, Table 9** | hyperparameter sensitivity (meta-steps, episode size `k`) on 0183 |
-| `results_landscape_ckpt/` | Fig 4 | loss-landscape checkpoints — **CURRENTLY EMPTY**; regenerate via `scripts/run_landscape_ckpt.sh` if Fig 4 needs rebuilding |
-| `results_revision/` | revision experiments (§6 of RUNBOOK) | controls, fresh CV partitions, compound-disjoint and scaffold splits, all eligible targets, Graphormer-RT metadata controls; `analysis.md` from `notebook/revision_stats.py` |
+| `results_screen_rerun/` | `run_screen.sh` | SC and TL on every dataset: TL-difficult selection, Section 2, GIN baselines |
+| `results_pairwise_diag/` | `run_pairwise_diag.sh` | pairwise single-source TL (Section 2, bottom row) |
+| `results_screen/` | `compute_pool_exclusion.py` | pool-exclusion files shared by all TIMPANI runs |
+| `results_timp_benchmark_gin/`, `_grt/` | `run_timp_benchmark.sh` | TIMPANI on the 14 benchmark targets |
+| `baselines/results/` | `run_all_baselines.sh`, `run_experiments.sh metadata` | external baselines, Graphormer-RT + TL, metadata removal (`stienstra2025_field100`) |
+| `results_gin_batch/` | `run_ablation.sh` | component ablation, seeds 42-44 |
+| `results_dataeff/` | `run_dataeff.sh` | data efficiency on 0183 |
+| `results_landscape_ckpt/` | `run_landscape_ckpt.sh` | metrics of the loss-landscape runs; checkpoints go to `checkpoints_timp/` |
+| `results_ablation_0183/` | `ablation_0183.sh` | meta-training hyperparameter sensitivity |
+| `results_experiments/<experiment>/` | `run_experiments.sh` | fresh CV partitions, all datasets, metadata controls, pool controls, compound-disjoint and scaffold splits; `analysis.md` from `experiment_stats.py` |
