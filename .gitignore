@@ -233,3 +233,4 @@ notebook/rebuttal_stats.py
 /checkpoints_timp/
 /results_*/
 /doc/figures/
+/baselines/results/
