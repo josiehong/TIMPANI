@@ -85,7 +85,7 @@ METHOD = "stienstra2025"
 # 14 benchmark targets (10 TL-difficult + 4 TL-easy); see config_timp.yaml.
 HILIC_TARGETS = {"report0027", "report0183", "report0185"}   # 0027 kept: 104 compounds after void removal (>=100)
 RP_TARGETS = {
-    "report0262", "report0263", "report0264", "report0382", "report0401", "report0402",
+    "report0180", "report0262", "report0263", "report0264", "report0382", "report0401",
     "report0420",                                              # TL-difficult (0432/0435 dropped: <100 compounds after non-eluting removal)
     "report0327", "report0390", "report0391", "report0397",    # TL-easy
 }

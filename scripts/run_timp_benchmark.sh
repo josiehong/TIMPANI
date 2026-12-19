@@ -22,7 +22,7 @@ if [ $# -gt 0 ]; then GPUS=("$@"); else GPUS=(0 1 2); fi
 # HILIC first (3) then RP (11); round-robin spreads the 3 HILIC across the first GPUs.
 HILIC=(report0027 report0183 report0185)
 # 0432/0435 dropped: <100 compounds after non-eluting removal (fail the preprocessing threshold)
-RP_DIFF=(report0262 report0263 report0264 report0382 report0401 report0402 report0420)
+RP_DIFF=(report0180 report0262 report0263 report0264 report0382 report0401 report0420)
 RP_EASY=(report0327 report0390 report0391 report0397)
 TARGETS=("${HILIC[@]}" "${RP_DIFF[@]}" "${RP_EASY[@]}")
 
