@@ -89,17 +89,13 @@ def load_smiles_and_rt(npz_path):
 
 @functools.lru_cache(maxsize=None)
 def flat_smiles(smi):
-    """Canonical 2D SMILES: atom maps stripped, stereo dropped, or None if invalid.
-
-    This is the compound identity used for leakage checks: stereoisomers count as
-    the same compound (same rule as ``scripts/compute_pool_exclusion.py``).
-    """
+    """Canonical 2D SMILES (no stereo, no atom maps), or None if invalid; the leakage identity."""
     mol = Chem.MolFromSmiles(str(smi))
     if mol is None:
         return None
     for atom in mol.GetAtoms():
         atom.SetAtomMapNum(0)
-    return Chem.MolToSmiles(mol, canonical=True, isomericSmiles=False)
+    return Chem.MolToSmiles(mol, isomericSmiles=False)
 
 
 def canonicalize_smiles(smi):
@@ -199,84 +195,58 @@ def kfold_split(n_or_smiles, cv_id, n_splits=5, seed=42):
 
 
 def scaffold_kfold_split(smiles, cv_id, n_splits=5, seed=42):
-    """
-    Scaffold-grouped k-fold split (Bemis-Murcko, chirality ignored).
-
-    All compounds sharing a scaffold land in the same fold, so test scaffolds are
-    unseen in training. Scaffold groups larger than n / (2 * n_splits) are placed
-    first, largest first, each into the currently smallest fold; the remaining
-    groups are shuffled with ``seed`` and placed the same way. Acyclic molecules
-    share the empty scaffold. Same interface and FOLD_SEED override as
-    ``kfold_split``.
-    """
+    """Bemis-Murcko scaffold k-fold: each scaffold group goes whole into the smallest fold,
+    large groups (> n / 2k) first, the rest in seeded random order. Honors FOLD_SEED."""
     from rdkit.Chem.Scaffolds import MurckoScaffold
 
     seed = int(os.environ.get("FOLD_SEED", seed))
     groups = {}
     for i, smi in enumerate(smiles):
         mol = Chem.MolFromSmiles(str(smi))
-        scaffold = ""
-        if mol is not None:
-            scaffold = MurckoScaffold.MurckoScaffoldSmiles(
-                mol=mol, includeChirality=False)
-        groups.setdefault(scaffold, []).append(i)
-
+        key = "" if mol is None else MurckoScaffold.MurckoScaffoldSmiles(mol=mol, includeChirality=False)
+        groups.setdefault(key, []).append(i)
     if len(groups) < n_splits:
         raise ValueError(f"scaffold split needs at least {n_splits} scaffold groups for "
                          f"{n_splits} folds, got {len(groups)}")
-    n = len(smiles)
-    big = [g for g in groups.values() if len(g) > n / (2 * n_splits)]
-    small = [g for g in groups.values() if len(g) <= n / (2 * n_splits)]
-    big.sort(key=len, reverse=True)
-    np.random.RandomState(seed).shuffle(small)
 
+    n, cap = len(smiles), len(smiles) / (2 * n_splits)
+    big = sorted((g for g in groups.values() if len(g) > cap), key=len, reverse=True)
+    small = [g for g in groups.values() if len(g) <= cap]
+    np.random.RandomState(seed).shuffle(small)
     folds = [[] for _ in range(n_splits)]
     for group in big + small:
-        folds[int(np.argmin([len(f) for f in folds]))].extend(group)
+        min(folds, key=len).extend(group)
     test_idx = np.array(sorted(folds[cv_id]), dtype=int)
-    train_idx = np.setdiff1d(np.arange(n), test_idx)
-    return train_idx, test_idx
+    return np.setdiff1d(np.arange(n), test_idx), test_idx
 
 
 def cv_split(smiles, cv_id, n_splits=5, seed=42, scheme="random"):
-    """Target CV split: random k-fold (``scheme="random"``) or scaffold k-fold."""
-    if scheme == "scaffold":
-        return scaffold_kfold_split(smiles, cv_id, n_splits=n_splits, seed=seed)
-    if scheme != "random":
+    """Target CV split: ``scheme`` is "random" or "scaffold"."""
+    if scheme not in ("random", "scaffold"):
         raise ValueError(f"unknown split scheme: {scheme}")
-    return kfold_split(smiles, cv_id, n_splits=n_splits, seed=seed)
+    split = scaffold_kfold_split if scheme == "scaffold" else kfold_split
+    return split(smiles, cv_id, n_splits=n_splits, seed=seed)
 
 
 def drop_molecules(tasks, smiles_to_drop, min_mols, key=None):
-    """
-    Remove molecules from upstream tasks, e.g. a target's test-fold compounds.
+    """Remove molecules whose ``key(smiles)`` is in ``smiles_to_drop`` from each task
+    (dict of parallel ``smiles``/``graphs``/``labels``); drop tasks left below ``min_mols``.
 
-    Each task is a dict with parallel ``smiles``, ``graphs`` and ``labels``
-    entries (labels: an indexable tensor or array). Tasks left with fewer than
-    ``min_mols`` molecules are dropped. Labels keep the task's normalization.
-    With ``key`` (e.g. ``flat_smiles``), a molecule is removed when ``key(smiles)``
-    is in ``smiles_to_drop``, so ``smiles_to_drop`` must hold keys too.
-
-    Returns:
-        (kept_tasks, n_removed): the filtered tasks and the number of
-        molecules removed across all tasks.
+    Returns (kept_tasks, n_removed).
     """
+    key = key or (lambda smi: smi)
     kept, n_removed = [], 0
     for task in tasks:
-        keep = [i for i, smi in enumerate(task["smiles"])
-                if (key(smi) if key else smi) not in smiles_to_drop]
+        keep = [i for i, smi in enumerate(task["smiles"]) if key(smi) not in smiles_to_drop]
         n_removed += len(task["smiles"]) - len(keep)
         if len(keep) < min_mols:
             continue
         if len(keep) == len(task["smiles"]):
             kept.append(task)
-            continue
-        kept.append({
-            **task,
-            "smiles": [task["smiles"][i] for i in keep],
-            "graphs": [task["graphs"][i] for i in keep],
-            "labels": task["labels"][keep],
-        })
+        else:
+            kept.append({**task, "smiles": [task["smiles"][i] for i in keep],
+                         "graphs": [task["graphs"][i] for i in keep],
+                         "labels": task["labels"][keep]})
     return kept, n_removed
 
 
