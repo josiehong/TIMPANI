@@ -7,7 +7,10 @@ input features identical to the NPZ graphs ``preprocess_graph.py`` writes. Retur
 
 ``smiles_to_gnn_graph(smi)`` -> dict{node_attr (N,Dn) f32, edge_attr (E,De) f32, edge_index (2,E)
 int64, n_node int} or ``None`` for un-parseable / unusual-atom molecules (graceful skip, matching
-``smiles_to_graph_data``)."""
+``smiles_to_graph_data``).
+
+Features from Kwon et al., Anal. Chem. 2023, 95, 17273-17283
+(https://github.com/seokhokang/retention_time_gnn)."""
 
 from __future__ import annotations
 

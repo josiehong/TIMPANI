@@ -7,7 +7,9 @@ only; encoder meta-learned in the outer loop). Message passing is done with ``in
 ``scatter_reduce`` over an ``edge_index``, so the whole method runs anywhere torch runs.
 
 Currently a GIN encoder; MPNN/GAT slot in behind the same ``GNN`` interface. Graphs are the dicts
-from ``timp.models.gnn_features.smiles_to_gnn_graph`` ({node_attr, edge_attr, edge_index, n_node})."""
+from ``timp.models.gnn_features.smiles_to_gnn_graph`` ({node_attr, edge_attr, edge_index, n_node}).
+
+GIN: Xu et al., How Powerful are Graph Neural Networks?, ICLR 2019."""
 
 from __future__ import annotations
 

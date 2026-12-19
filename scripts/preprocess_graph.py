@@ -73,7 +73,8 @@ def check_metadata(path):
     return True
 
 
-# Constants for feature extraction
+# Constants for feature extraction: atom and bond features of Kwon et al., Anal. Chem. 2023,
+# 95, 17273-17283 (https://github.com/seokhokang/retention_time_gnn)
 ATOM_LIST = ["H", "C", "N", "O", "F", "Si", "P", "S", "Cl", "Br", "I"]
 CHARGE_LIST = [1, -1, 0]
 DEGREE_LIST = [1, 2, 3, 4, 0]

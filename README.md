@@ -81,6 +81,20 @@ Per-fold metrics and a summary go to `results_quickstart/`.
 
 The experiments added during review (scaffold and compound-disjoint splits, pool-matched controls, and all 36 eligible RepoRT datasets) are in section 6 of the runbook, and `python notebook/revision_stats.py` writes their summary to `results_revision/analysis.md`.
 
+## Acknowledgements
+
+TIMPANI's backbones build on earlier models and code:
+
+- **GIN.** `timp/models/gnn.py` implements the graph isomorphism network [1] in plain PyTorch. The atom and bond features (`scripts/preprocess_graph.py`, `timp/models/gnn_features.py`) are those of Kwon et al. [2] ([seokhokang/retention_time_gnn](https://github.com/seokhokang/retention_time_gnn)), who pre-train a GIN on METLIN-SMRT and fine-tune it on the target, the setup of our TL baseline.
+- **Graphormer-RT.** `timp/models/graphormer_rt.py`, `graphormer_features.py` and `chrom_encoder.py` reimplement Graphormer-RT [3] ([HopkinsLaboratory/Graphormer-RT](https://github.com/HopkinsLaboratory/Graphormer-RT)), which extends Graphormer [4].
+
+The external baselines and their sources are listed in [`baselines/README.md`](baselines/README.md).
+
+1. K. Xu, W. Hu, J. Leskovec, S. Jegelka. How Powerful are Graph Neural Networks? *ICLR* 2019.
+2. Y. Kwon, H. Kwon, J. Han, M. Kang, J.-Y. Kim, D. Shin, Y.-S. Choi, S. Kang. Retention Time Prediction through Learning from a Small Training Data Set with a Pretrained Graph Neural Network. *Analytical Chemistry* 95(47), 17273–17283 (2023). [doi:10.1021/acs.analchem.3c03177](https://doi.org/10.1021/acs.analchem.3c03177)
+3. C. M. K. Stienstra, E. Nazdrajić, W. S. Hopkins. From Reverse Phase Chromatography to HILIC: Graph Transformers Power Method-Independent Machine Learning of Retention Times. *Analytical Chemistry* 97(8), 4461–4472 (2025). [doi:10.1021/acs.analchem.4c05859](https://doi.org/10.1021/acs.analchem.4c05859)
+4. C. Ying, T. Cai, S. Luo, S. Zheng, G. Ke, D. He, Y. Shen, T.-Y. Liu. Do Transformers Really Perform Bad for Graph Representation? *NeurIPS* 2021.
+
 ## Citation
 
 ```
