@@ -2,8 +2,9 @@
 Shared data utilities for all baseline methods.
 No imports from scripts/ or timp/.
 """
-import os
+import functools
 import glob
+import os
 import numpy as np
 from sklearn.model_selection import KFold
 from rdkit import Chem
@@ -84,6 +85,21 @@ def load_smiles_and_rt(npz_path):
         df["rt"] = pd.to_numeric(df["rt"], errors="coerce")
         df = df.dropna(subset=["rt"])
         return df["smiles"].tolist(), df["rt"].values.astype(np.float32)
+
+
+@functools.lru_cache(maxsize=None)
+def flat_smiles(smi):
+    """Canonical 2D SMILES: atom maps stripped, stereo dropped, or None if invalid.
+
+    This is the compound identity used for leakage checks: stereoisomers count as
+    the same compound (same rule as ``scripts/compute_pool_exclusion.py``).
+    """
+    mol = Chem.MolFromSmiles(str(smi))
+    if mol is None:
+        return None
+    for atom in mol.GetAtoms():
+        atom.SetAtomMapNum(0)
+    return Chem.MolToSmiles(mol, canonical=True, isomericSmiles=False)
 
 
 def canonicalize_smiles(smi):
@@ -228,13 +244,15 @@ def cv_split(smiles, cv_id, n_splits=5, seed=42, scheme="random"):
     return kfold_split(smiles, cv_id, n_splits=n_splits, seed=seed)
 
 
-def drop_molecules(tasks, smiles_to_drop, min_mols):
+def drop_molecules(tasks, smiles_to_drop, min_mols, key=None):
     """
     Remove molecules from upstream tasks, e.g. a target's test-fold compounds.
 
     Each task is a dict with parallel ``smiles``, ``graphs`` and ``labels``
     entries (labels: an indexable tensor or array). Tasks left with fewer than
     ``min_mols`` molecules are dropped. Labels keep the task's normalization.
+    With ``key`` (e.g. ``flat_smiles``), a molecule is removed when ``key(smiles)``
+    is in ``smiles_to_drop``, so ``smiles_to_drop`` must hold keys too.
 
     Returns:
         (kept_tasks, n_removed): the filtered tasks and the number of
@@ -243,7 +261,7 @@ def drop_molecules(tasks, smiles_to_drop, min_mols):
     kept, n_removed = [], 0
     for task in tasks:
         keep = [i for i, smi in enumerate(task["smiles"])
-                if smi not in smiles_to_drop]
+                if (key(smi) if key else smi) not in smiles_to_drop]
         n_removed += len(task["smiles"]) - len(keep)
         if len(keep) < min_mols:
             continue

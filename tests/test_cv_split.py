@@ -4,7 +4,7 @@ import pytest
 
 pytest.importorskip("rdkit")
 pytest.importorskip("sklearn")
-from timp.data.utils import cv_split, drop_molecules  # noqa: E402
+from timp.data.utils import cv_split, drop_molecules, flat_smiles  # noqa: E402
 
 # Three benzene, three cyclohexane and two pyridine derivatives, plus two acyclic.
 SMILES = ["c1ccccc1C", "c1ccccc1O", "c1ccccc1N", "C1CCCCC1C", "C1CCCCC1O", "C1CCCCC1N",
@@ -52,3 +52,12 @@ def test_drop_molecules():
     assert [t["smiles"] for t in kept] == [["B", "C"], ["E", "F"]]
     assert kept[0]["graphs"] == [2, 3] and np.allclose(kept[0]["labels"], [.2, .3])
     assert kept[1] is tasks[2]
+
+
+def test_drop_molecules_ignores_stereo():
+    tasks = [{"smiles": ["CC(N)C(=O)O", "N[C@@H](C)C(=O)O", "CCO", "CCCO"],
+              "graphs": [1, 2, 3, 4], "labels": np.array([.1, .2, .3, .4])}]
+    test_set = {flat_smiles("C[C@H](N)C(=O)O")}
+    kept, n_removed = drop_molecules(tasks, test_set, min_mols=1, key=flat_smiles)
+    assert n_removed == 2
+    assert kept[0]["smiles"] == ["CCO", "CCCO"]

@@ -59,6 +59,7 @@ from timp.data.utils import (
     cv_split,
     determine_thr,
     drop_molecules,
+    flat_smiles,
     load_smiles_and_rt,
     normalize_rt,
 )
@@ -641,12 +642,13 @@ def run_aligned(target_id, modes, exclude_ids, cfg, args, device):
             "ci": ci_t, "cf": cf_t,
         }
         # --pool_exclude_test_mols: compound-disjoint pool for this fold, i.e. no test-fold
-        # molecule (by canonical SMILES) appears in any source task under any condition.
+        # compound appears in any source task under any condition. Compounds are compared
+        # as 2D SMILES, so a stereoisomer of a test compound is removed too.
         fold_tasks = tasks
         if args.pool_exclude_test_mols:
-            test_set = {canon_smiles[i] for i in test_idx}
+            test_set = {flat_smiles(canon_smiles[i]) for i in test_idx} - {None}
             fold_tasks, n_removed = drop_molecules(tasks, test_set,
-                                                   args.k_support + args.k_query)
+                                                   args.k_support + args.k_query, key=flat_smiles)
             print(f"[aligned] fold {fold}: compound-disjoint pool, removed {n_removed} molecules "
                   f"matching {len(test_set)} test compounds; "
                   f"{len(fold_tasks)}/{len(tasks)} tasks remain", flush=True)
