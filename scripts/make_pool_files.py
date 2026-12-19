@@ -41,10 +41,13 @@ def _dump(obj, path):
         json.dump(obj, f, indent=1)
 
 
+def _benchmark(cfg):
+    return set(cfg.get("hilic_targets", [])) | set(cfg.get("rp_targets", []))
+
+
 def per_target(targets, cfg, base):
     """Matched-pool file extended with each target and its same-condition replicates."""
-    benchmark = set(cfg.get("hilic_targets", [])) | set(cfg.get("rp_targets", []))
-    targets = [t for t in targets if t not in benchmark]
+    targets = [t for t in targets if t not in _benchmark(cfg)]
     replicates, mode, _ = find_exclusions(targets, cfg["repo_rt_root"])
     _dump(replicates, f"{OUT}/replicates.json")
     for t in targets:
@@ -58,8 +61,7 @@ def nearest(targets, cfg, base):
     """Files that keep only the k condition-nearest pool datasets of each target."""
     from analyze_pairwise_diag import condition_distances
 
-    root = cfg["repo_rt_root"]
-    benchmark = set(cfg.get("hilic_targets", [])) | set(cfg.get("rp_targets", []))
+    root, benchmark = cfg["repo_rt_root"], _benchmark(cfg)
     ids = all_report_ids(root)
     size = {i: len(load_dataset_rt(i, root)) for i in ids}
     mode = {i: dataset_mode(i, root) for i in ids}

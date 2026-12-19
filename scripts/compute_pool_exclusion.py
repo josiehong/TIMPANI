@@ -143,21 +143,15 @@ def same_condition(a, b):
 
 
 def find_exclusions(targets, root, rule="condition", min_mols=MIN_MOLS):
-    """Same-mode pool datasets to exclude for each target under ``rule``.
-
-    Returns:
-        (excl, mode, comp): {target: sorted excluded ids}, {id: mode} and
-        {id: set of canonical SMILES} for every RepoRT dataset.
-    """
+    """Same-mode pool datasets to exclude per target under ``rule``.
+    Returns ({target: excluded ids}, {id: mode}, {id: set of 2D SMILES}) over all of RepoRT."""
     ids = all_report_ids(root)
     print(f"[excl] {len(ids)} RepoRT datasets under {root}; rule={rule}; min_mols={min_mols}")
     rt = {i: load_dataset_rt(i, root) for i in ids}
     comp = {i: set(rt[i]) for i in ids}
     mode = {i: dataset_mode(i, root) for i in ids}
     eligible = {i for i in ids if len(comp[i]) >= min_mols}
-    cond = {}
-    if rule == "condition":
-        cond = {i: key_condition(i, root) for i in eligible | set(targets)}
+    cond = {i: key_condition(i, root) for i in eligible | set(targets)} if rule == "condition" else {}
     print(f"[excl] pool-eligible (>= {min_mols} mols): "
           f"RP {sum(mode[i] == 'RP' for i in eligible)}, "
           f"HILIC {sum(mode[i] == 'HILIC' for i in eligible)}")
