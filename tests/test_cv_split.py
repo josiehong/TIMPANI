@@ -61,3 +61,8 @@ def test_drop_molecules_ignores_stereo():
     kept, n_removed = drop_molecules(tasks, test_set, min_mols=1, key=flat_smiles)
     assert n_removed == 2
     assert kept[0]["smiles"] == ["CCO", "CCCO"]
+
+
+def test_scaffold_split_needs_enough_scaffolds():
+    with pytest.raises(ValueError, match="scaffold groups"):
+        cv_split(SMILES, 0, n_splits=5, scheme="scaffold")

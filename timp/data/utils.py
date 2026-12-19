@@ -221,6 +221,9 @@ def scaffold_kfold_split(smiles, cv_id, n_splits=5, seed=42):
                 mol=mol, includeChirality=False)
         groups.setdefault(scaffold, []).append(i)
 
+    if len(groups) < n_splits:
+        raise ValueError(f"scaffold split needs at least {n_splits} scaffold groups for "
+                         f"{n_splits} folds, got {len(groups)}")
     n = len(smiles)
     big = [g for g in groups.values() if len(g) > n / (2 * n_splits)]
     small = [g for g in groups.values() if len(g) <= n / (2 * n_splits)]
