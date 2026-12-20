@@ -9,6 +9,8 @@
 
 **Target-Informed Pretraining for Retention-Time Prediction across Chromatographic Conditions**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25436499.svg)](https://doi.org/10.5281/zenodo.25436499)
+
 TIMPANI predicts liquid-chromatography (LC) retention times (RT) for target conditions with limited labeled data. It meta-trains an initialization across a pool of source conditions, then adapts that initialization to the target. The optional aligned workflow uses the target training fold to weight relevant source tasks. Supported backbones include a metadata-aware Graphormer and metadata-free GNNs; encoder freezing during adaptation is configurable. The RP/HILIC mode selects the source pool.
 
 ## Repository structure
@@ -134,6 +136,10 @@ The external baselines and their sources are listed in [`baselines/README.md`](b
 6. X. Domingo-Almenara et al. The METLIN small molecule dataset for machine learning-based retention time prediction. *Nature Communications* 10, 5811 (2019). [doi:10.1038/s41467-019-13680-7](https://doi.org/10.1038/s41467-019-13680-7)
 
 ## Citation
+
+Version **0.1.0** is archived on Zenodo at [10.5281/zenodo.25436500](https://doi.org/10.5281/zenodo.25436500).
+The [concept DOI](https://doi.org/10.5281/zenodo.25436499) always resolves to the latest release.
+Please cite the version DOI when referring to this release.
 
 ```
 @article{hong2026timpani,
