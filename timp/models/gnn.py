@@ -227,7 +227,7 @@ class GNN(nn.Module):
         return []  # metadata-free: no condition pathway
 
 
-# --- Stage-2 fine-tune (pure-torch; mirrors the GRT fit loop) -------------------
+# --- target adaptation fine-tune (pure-torch; mirrors the GRT fit loop) -------------------
 def gnn_finetune(model, train, val, test, device, lr, epochs, patience,
                  rt_mean, rt_std, freeze_encoder, batch_size=64, grad_clip=1.0, verbose=False):
     """train/val/test: lists of (graph_dict, normalized_label). Freezes the encoder when

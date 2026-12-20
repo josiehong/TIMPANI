@@ -2,7 +2,7 @@
 
 Commands for every experiment, in the order of the paper. Run them from the repository root in the `timp` conda environment (see the README). Scripts take GPU ids as arguments, skip complete results and log to `baselines/logs/` or the experiment's `logs/` folder. [RESULTS.md](RESULTS.md) lists what each output folder holds.
 
-All runs use 5-fold CV with seed 42 unless stated, the Huber loss (δ = 1), deduplication and per-task RT normalization. Backbone settings are fixed in code: `GNN_ARCH` in `scripts/run_timp.py` for GIN, `scripts/config_timp.yaml` for Graphormer-RT.
+All runs use 5-fold CV with seed 42 unless stated, the Huber loss (δ = 1), deduplication and per-task RT normalization. Backbone settings are fixed in code: `GNN_ARCH` in `timp/runner.py` for GIN, `scripts/config_timp.yaml` for Graphormer-RT.
 
 ## 1. Data
 ```bash

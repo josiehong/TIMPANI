@@ -1,6 +1,5 @@
 """
-Shared data utilities for all baseline methods.
-No imports from scripts/ or timp/.
+Data loading, canonicalization, splitting, and leakage-control utilities used by TIMPANI.
 """
 import functools
 import glob

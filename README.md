@@ -9,21 +9,24 @@
 
 **Target-Informed Pretraining for Retention-Time Prediction across Chromatographic Conditions**
 
-TIMPANI predicts liquid-chromatography (LC) retention times (RT) for a chromatographic condition that has only ~100–300 labeled compounds, which is the usual case. It meta-learns an initialization over a pool of upstream conditions. The target's own training data anchors this pre-training and re-weights the source tasks by gradient alignment, so the pool leans toward the conditions most relevant to the target. The prediction head is then fine-tuned with the encoder frozen. TIMPANI works with any backbone and needs no per-dataset chromatographic metadata: the RP/HILIC mode label only selects the source pool.
+TIMPANI predicts liquid-chromatography (LC) retention times (RT) for target conditions with limited labeled data. It meta-trains an initialization across a pool of source conditions, then adapts that initialization to the target. The optional aligned workflow uses the target training fold to weight relevant source tasks. Supported backbones include a metadata-aware Graphormer and metadata-free GNNs; encoder freezing during adaptation is configurable. The RP/HILIC mode selects the source pool.
 
 ## Repository structure
 
 ```
-timp/                 Core package: model backbones (GIN, Graphormer-RT, chromatographic encoder),
-                      trainers, and training protocols.
-scripts/              run_timp.py, the experiment drivers (run_*.sh) and data preparation.
-notebook/             Figure (plot_*.py) and table (analyze_*.py) scripts.
-baselines/            Four external RT baselines (ju2021, wang2023, li2025, stienstra2025).
-data/                 RepoRT + METLIN-SMRT (populated by scripts/get_data.sh).
-results_*/            Experiment outputs; see doc/RESULTS.md for what each directory produces.
-tests/                Unit tests.
-doc/                  RUNBOOK.md (experiment commands) and RESULTS.md (outputs per directory).
+timp/                  Reusable package code: data utilities, molecular models, training,
+                       target adaptation, and experiment orchestration (runner.py).
+scripts/               Stable command-line entry points and data-preparation tools.
+tests/                 Pytest unit tests and an optional data-dependent integration smoke test.
+baselines/             External RT baselines and their shared utilities.
+notebook/              Analysis and figure-generation scripts.
+doc/                   Experiment runbook and results-directory guide.
+data/, results_*/      Local inputs and generated outputs; see the runbook and results guide.
 ```
+
+The `timp` package contains reusable implementation and workflow code. `scripts/run_timp.py`
+remains the stable command-line entry point and delegates to `timp.runner`. Automated tests and
+local integration checks live in `tests/` and do not form a runtime dependency of the package.
 
 ## Installation
 
@@ -41,10 +44,13 @@ conda install -c conda-forge rdkit
 
 # Remaining Python dependencies + the timp package (editable)
 pip install -r requirements.txt
-pip install -e .
+pip install -e ".[test]"
 ```
 
-Verify the install with `python -c "import timp"`.
+Verify the package import with `python -c "import timp"`. Run the unit tests with
+`python -m pytest`. The data-dependent adaptation check is skipped unless
+`TIMP_SMOKE_TARGET` and `TIMP_SMOKE_CHECKPOINT` point to a local target and compatible checkpoint.
+To enable it, run `TIMP_SMOKE_TARGET=report0183 TIMP_SMOKE_CHECKPOINT=checkpoints_timp/<checkpoint>.pt python -m pytest tests/test_timp_integration.py`.
 
 ## Quick start
 
@@ -55,10 +61,10 @@ git clone --depth 1 --filter=blob:none --sparse https://github.com/michaelwittin
 git -C data/RepoRT sparse-checkout set processed_data/{0183,0044,0225,0227,0228}
 ```
 
-Run a small TIMPANI job on CPU: meta-pre-train on the four sources, then fine-tune on one fold of 0183. It takes about 3 minutes and ends with a line like `[stage2/smoke] fold0: MAE=2.99 MedAE=2.92 R2=0.2871`. With 40 meta-steps and 3 epochs this checks the pipeline, not the paper's accuracy.
+Run a small TIMPANI job on CPU: meta-train on the four sources, then adapt on one held-out fold of 0183. With 40 meta-steps and 3 fine-tuning epochs, this is a quick pipeline check, not an accuracy benchmark.
 
 ```bash
-python scripts/run_timp.py -t report0183 --smoke --device -1 \
+python scripts/run_timp.py -t report0183 --n_folds 1 --device -1 \
     --meta_steps 40 --k_support 8 --k_query 8 --max_per_ds 32 --max_tasks 4 --finetune_epochs 3
 ```
 

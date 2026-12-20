@@ -1,7 +1,6 @@
 """
-Shared evaluation utilities for all baseline methods.
-Computes MAE, MedAE, R² and writes results to CSV.
-No imports from scripts/ or timp/.
+Evaluation helpers shared by TIMPANI workflows and benchmark scripts.
+Computes MAE, MedAE, R² and writes fold and summary results to CSV.
 """
 import os
 import csv

@@ -3,7 +3,7 @@
 Substrate for the metadata-conditioned MAML method (``doc/METHOD.md``). Structurally
 identical to ``timp.models.grt_wrapper.GraphormerRTWrapper`` — same
 ``chrom_enc`` (ChromEncoder) + ``graphormer`` (GraphormerRT) submodules — so a
-meta-pretrained ``state_dict`` drops straight into the live GRT for Stage-2 fine-tuning.
+meta-pretrained ``state_dict`` drops straight into the live GRT for target adaptation fine-tuning.
 
 The one behavioural difference: the chromatography embedding ``z`` (GRT's ``chrom_emb``
 global node) is an **adaptable per-task context** rather than something recomputed per
@@ -160,7 +160,7 @@ class Graphormer(nn.Module):
         return [n for n, _ in self.named_parameters() if n.startswith(HEAD_PREFIX)]
 
     def encoder_param_names(self) -> List[str]:
-        """Molecular encoder (frozen at Stage-2 / molecular alignment axis): graphormer layers,
+        """Molecular encoder (frozen at target adaptation / molecular alignment axis): graphormer layers,
         excluding the head (``mlp``) and the condition projection (``chrom_proj``)."""
         return [n for n, _ in self.named_parameters()
                 if n.startswith("graphormer.") and not n.startswith(HEAD_PREFIX)

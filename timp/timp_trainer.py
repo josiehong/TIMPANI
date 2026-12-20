@@ -1,5 +1,7 @@
 """TimpTrainer: target-anchored, gradient-aligned ANIL meta-training (TIMPANI stage 1).
 
+Target-task adaptation is implemented in ``timp.timp_integration``.
+
 Each episode adapts the head, and for metadata-aware backbones the condition context
 ``z`` (initialized as ``z0 = model.task_context(metadata)``), on a support set; the outer loop
 updates all parameters on the query set. First-order by default: the inner update is computed on
