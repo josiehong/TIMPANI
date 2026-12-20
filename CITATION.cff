@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use TIMPANI, please cite this software and its associated paper."
+type: software
+title: "TIMPANI: Target-Informed Pretraining for Retention-Time Prediction across Chromatographic Conditions"
+abstract: >-
+  TIMPANI predicts liquid chromatography retention times for target conditions with
+  limited labeled data by meta-training across source conditions and adapting the
+  learned initialization to a target condition.
+authors:
+  - family-names: Hong
+    given-names: Yuhui
+  - family-names: Tang
+    given-names: Haixu
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/josiehong/TIMPANI"
+keywords:
+  - retention-time prediction
+  - liquid chromatography
+  - meta-learning
+  - molecular machine learning
